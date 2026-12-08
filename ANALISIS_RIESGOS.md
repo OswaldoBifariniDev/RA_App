@@ -6,13 +6,13 @@ La pantalla mantiene la foto y presenta el resultado en una tarjeta de observaci
 
 Android ya no lee RIESGORA_GEMINI_API_KEY ni ejecuta leer_clave_compilacion.ps1. La clave de Gemini permanece únicamente en el servidor. Clonar y compilar el proyecto no requiere crear clave_protegida.txt en cada laptop.
 
-La propiedad no secreta analisisApiUrl define la dirección del nuevo servicio y debe terminar en /. Cuando Render asigne la dirección real, el responsable debe añadir una sola vez a gradle.properties:
+La propiedad no secreta analisisApiUrl ya está configurada en gradle.properties con la dirección HTTPS del servicio compartido:
 
 ```properties
-analisisApiUrl=https://DIRECCION-REAL-DEL-SERVICIO/
+analisisApiUrl=https://riesgora-analisis.onrender.com/
 ```
 
-El texto anterior es un ejemplo: no se ha reservado ni publicado esa dirección. La dirección se comparte en el repositorio; las credenciales no. Hasta configurar el servicio real, la app explica que el análisis compartido todavía no está disponible. No se inventa un resultado ni se usa como destino un servicio ajeno.
+Los colaboradores solo necesitan actualizar esta rama, compilar e iniciar sesión normalmente en la app. No deben crear cuentas de Gemini ni Render, copiar claves privadas, iniciar Node o preparar enlaces USB para el análisis. La dirección se comparte en el repositorio; las credenciales permanecen en el servidor. Se necesita conexión a Internet.
 
 Para una prueba local independiente del despliegue:
 
@@ -24,7 +24,9 @@ En un celular conectado a esa computadora se necesita adb reverse tcp:3031 tcp:3
 
 ## Servidor nuevo en Render
 
-backend_analisis/package.json no necesita dependencias externas y requiere Node 22 o posterior. La plantilla backend_analisis/render.yaml prepara un servicio separado en plan gratuito, con despliegue automático desactivado. Crear el servicio en una cuenta de Render y publicar este código sigue pendiente: preparar los archivos no publica el servidor.
+El servicio riesgora-analisis está creado en Render con plan gratuito, Node 24.14.1 y despliegue automático desactivado. Su código se publica desde la rama codex/analisis-compartido, directorio backend_analisis. package.json no necesita dependencias externas y requiere Node 22 o posterior. La plantilla backend_analisis/render.yaml documenta la configuración para reproducir el despliegue.
+
+El plan gratuito suspende la instancia por inactividad; el primer análisis puede demorarse 50 segundos o más mientras despiertan el análisis y el servicio de sesión. Android espera hasta 180 segundos y el verificador de sesión hasta 60 segundos. Un fallo de red con resultado incierto no repite automáticamente una consulta a Gemini.
 
 Configuración de un Web Service desde este repositorio:
 

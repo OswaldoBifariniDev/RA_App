@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { setTimeout: esperarTemporizador } = require('node:timers/promises');
 const { crearServidor, leerConfiguracion, validarResultado, esDireccionPrivada } = require('./server');
 
 const FOTO = { imagenBase64: Buffer.from([255, 216, 255, 0]).toString('base64'), mimeType: 'image/jpeg' };
@@ -197,6 +198,26 @@ test('el servidor público verifica la sesión y usa el ID devuelto por autentic
     assert.equal((await cliente.consultar(FOTO, { Authorization: 'Bearer sesion-falsa' })).status, 200);
     assert.equal((await cliente.consultar(FOTO, { Authorization: 'Bearer otra-sesion' })).status, 429);
     assert.equal(verificaciones, 2);
+    assert.equal(registros.length, 2);
+});
+
+test('admite una verificación de sesión que tarda más de cinco segundos al despertar', { timeout: 12000 }, async t => {
+    const registros = [];
+    let verificaciones = 0;
+    const cliente = await abrir(t, {
+        ANALISIS_MODO: 'publico', ANALISIS_AUTH_URL: 'https://ejemplo.test/sesion'
+    }, { fetch: async (url, opciones) => {
+        if (String(url) === 'https://ejemplo.test/sesion') {
+            verificaciones++;
+            await esperarTemporizador(5500, undefined, { signal: opciones.signal });
+            return json({ autorizado: true, usuario: { id: 'id-validado-al-despertar' } });
+        }
+        return proveedorFalso(registros)(url, opciones);
+    } });
+    const respuesta = await cliente.consultar(FOTO, { Authorization: 'Bearer sesion-validada' });
+    assert.equal(respuesta.status, 200);
+    assert.deepEqual((await respuesta.json()).acciones, RESULTADO.acciones);
+    assert.equal(verificaciones, 1);
     assert.equal(registros.length, 2);
 });
 

@@ -147,7 +147,7 @@ function crearVerificador(configuracion, fetchImpl) {
         try {
             respuesta = await fetchImpl(configuracion.authUrl, {
                 headers: { Authorization: autorizacion, Accept: 'application/json' },
-                signal: AbortSignal.timeout(5000), redirect: 'error'
+                signal: AbortSignal.timeout(60000), redirect: 'error'
             });
         } catch { throw new ErrorServicio(503, 'No se pudo verificar la sesión. Intenta nuevamente.'); }
         if (respuesta.status === 401 || respuesta.status === 403) throw new ErrorServicio(401, 'Tu sesión no está autorizada. Inicia sesión nuevamente.');

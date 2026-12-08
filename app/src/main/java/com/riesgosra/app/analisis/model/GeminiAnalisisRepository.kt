@@ -48,7 +48,8 @@ class GeminiAnalisisRepository(
             solicitud.requestMethod = "POST"
             solicitud.instanceFollowRedirects = false
             solicitud.connectTimeout = 15_000
-            solicitud.readTimeout = 110_000
+            // El plan gratuito puede necesitar tiempo para iniciar ambos servicios.
+            solicitud.readTimeout = 180_000
             solicitud.doOutput = true
             solicitud.setFixedLengthStreamingMode(cuerpo.size)
             solicitud.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
