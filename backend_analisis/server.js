@@ -279,6 +279,11 @@ function crearServidor(configuracion = leerConfiguracion(), dependencias = {}) {
             const resultado = await analizar(imagen);
             if (!res.destroyed) responder(res, 200, resultado);
         } catch (error) {
+            if (!(error instanceof ErrorServicio)) {
+                // Solo diagnóstico técnico: nunca se registran mensajes, claves, sesiones ni imágenes.
+                const etiqueta = valor => typeof valor === 'string' && /^[A-Za-z0-9_]{1,64}$/.test(valor) ? valor : 'desconocido';
+                console.error('Fallo de análisis: tipo=' + etiqueta(error.name) + ', codigo=' + etiqueta(error.cause?.code || error.code));
+            }
             if (!res.headersSent && !res.destroyed) responder(res, error.estado || 503, {
                 mensaje: error instanceof ErrorServicio ? error.message : 'No se pudo completar el análisis. Revisa la conexión e intenta nuevamente.'
             });
