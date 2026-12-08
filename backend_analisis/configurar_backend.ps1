@@ -12,4 +12,4 @@ if ($RutaPropiedades) {
 $carpetaPrivada = Join-Path $PSScriptRoot '.local'
 New-Item -ItemType Directory -Path $carpetaPrivada -Force | Out-Null
 $claveProtegida | ConvertFrom-SecureString | Set-Content (Join-Path $carpetaPrivada 'clave_protegida.txt')
-Write-Output 'Configuracion privada guardada. La APK de pruebas integra la clave al compilar; no publiques el instalador.'
+Write-Output 'Configuracion privada del servidor guardada. La aplicacion Android no incorpora esta clave.'

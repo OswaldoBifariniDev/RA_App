@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.ViewModel
 import com.riesgosra.app.analisis.model.GeminiAnalisisRepository
+import com.riesgosra.app.analisis.model.ResultadoAnalisis
 import java.io.File
 import java.net.SocketTimeoutException
 import java.util.concurrent.Executors
@@ -20,12 +21,13 @@ class AnalisisPresenter : ViewModel() {
     @Volatile private var cerrado = false
     private var foto: Bitmap? = null
     private var ocupado = false
-    private var resultado = ""
+    private var resultado: ResultadoAnalisis? = null
     private var error: String? = null
     val tokensUltimoAnalisis: Int get() = repositorio.tokensUltimoAnalisis
 
-    fun adjuntar(vista: AnalisisView) {
+    fun adjuntar(vista: AnalisisView, tokenSesion: String? = null) {
         this.vista = vista
+        repositorio.configurarSesion(tokenSesion)
         actualizar()
     }
 
@@ -34,7 +36,7 @@ class AnalisisPresenter : ViewModel() {
     fun cargarFoto(archivo: File) {
         if (ocupado) return
         ocupado = true
-        resultado = ""
+        resultado = null
         error = null
         actualizar()
         ejecutor.execute {
@@ -91,7 +93,7 @@ class AnalisisPresenter : ViewModel() {
             return
         }
         ocupado = true
-        resultado = ""
+        resultado = null
         error = null
         actualizar()
         ejecutor.execute {
@@ -104,8 +106,8 @@ class AnalisisPresenter : ViewModel() {
                         onFailure = {
                             error = when (it) {
                                 is IllegalStateException -> it.message
-                                is SocketTimeoutException -> "Gemini tardó demasiado. Revisa la conexión y vuelve a intentarlo."
-                                else -> "No se pudo conectar con Gemini. Comprueba el Wi-Fi o los datos móviles y vuelve a intentar."
+                                is SocketTimeoutException -> "El servicio tardó demasiado. Revisa la conexión y vuelve a intentarlo."
+                                else -> "No se pudo conectar con el servicio de análisis. Comprueba el Wi-Fi o los datos móviles y vuelve a intentar."
                             }
                         }
                     )

@@ -1,0 +1,12 @@
+<resources>
+    <item name="img_analisis_foto" type="id" />
+    <item name="btn_analisis_tomar_foto" type="id" />
+    <item name="btn_analisis_elegir_foto" type="id" />
+    <item name="btn_analisis_reintentar" type="id" />
+    <item name="txt_analisis_estado" type="id" />
+    <item name="txt_analisis_resumen" type="id" />
+    <item name="layout_analisis_resultado" type="id" />
+    <item name="layout_analisis_acciones" type="id" />
+    <item name="progress_analisis" type="id" />
+    <item name="scroll_analisis" type="id" />
+</resources>
