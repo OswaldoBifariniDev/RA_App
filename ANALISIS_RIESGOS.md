@@ -24,7 +24,7 @@ En un celular conectado a esa computadora se necesita adb reverse tcp:3031 tcp:3
 
 ## Servidor nuevo en Render
 
-El servicio riesgora-analisis está creado en Render con plan gratuito, Node 24.14.1 y despliegue automático desactivado. Su código se publica desde la rama codex/analisis-compartido, directorio backend_analisis. package.json no necesita dependencias externas y requiere Node 22 o posterior. La plantilla backend_analisis/render.yaml documenta la configuración para reproducir el despliegue.
+El servicio riesgora-analisis está creado en Render con plan gratuito, Node 24.14.1 y despliegue automático desactivado. Su código se publica desde la rama Veronica, directorio backend_analisis. package.json no necesita dependencias externas y requiere Node 22 o posterior. La plantilla backend_analisis/render.yaml documenta la configuración para reproducir el despliegue.
 
 El plan gratuito suspende la instancia por inactividad; el primer análisis puede demorarse 50 segundos o más mientras despiertan el análisis y el servicio de sesión. Android espera hasta 180 segundos y el verificador de sesión hasta 60 segundos. Un fallo de red con resultado incierto no repite automáticamente una consulta a Gemini.
 
