@@ -375,9 +375,8 @@ class AnalisisFragment : Fragment(), AnalisisView {
         contenido.doOnLayout {
             val disposicion = contenido.layout
             boton.isVisible = posicion != 0 && (posicion in accionesAbiertas ||
-                (disposicion != null && (0 until disposicion.lineCount).any {
-                    disposicion.getEllipsisCount(it) > 0
-                }))
+                (disposicion != null && (disposicion.lineCount > LINEAS_ACCION ||
+                    (0 until disposicion.lineCount).any { disposicion.getEllipsisCount(it) > 0 })))
         }
         boton.setOnClickListener {
             if (!accionesAbiertas.add(posicion)) accionesAbiertas.remove(posicion)

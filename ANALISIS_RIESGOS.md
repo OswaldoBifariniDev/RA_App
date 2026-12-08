@@ -62,6 +62,14 @@ npm test
 
 Las pruebas automatizadas utilizan un proveedor simulado. Una comprobación con Gemini real debe informarse por separado; aprobar las pruebas simuladas no demuestra que el despliegue remoto o la cuota de la cuenta funcionen.
 
+## Validación del servicio publicado
+
+El 8 de diciembre de 2026 se comprobó el servicio real por HTTPS con una sesión existente de la aplicación y la ilustración de incendio incluida en el proyecto. Gemini devolvió HTTP 200, un resumen y cuatro acciones. Las solicitudes sin sesión y con sesión inválida devolvieron HTTP 401, sin consumir consultas al proveedor. No se crearon usuarios ni se modificaron datos PostgreSQL.
+
+En el TECNO KJ6 se instaló la actualización conservando los datos y se verificó la representación de la respuesta remota. El control para ampliar indicaciones largas también contempla los TextView seleccionables que conservan más de tres líneas sin informar elipsis. La ampliación y contracción se comprobaron con texto controlado, independientemente de la consulta real a Gemini.
+
+El backend cuenta con 17 pruebas automatizadas aprobadas. Android compila y Lint informa cero errores y 90 advertencias existentes en el conjunto del proyecto. El APK contiene la dirección pública, pero no contiene el campo GEMINI_API_KEY ni la clave del proveedor. El plan gratuito puede sufrir esperas de arranque o fallos transitorios de conexión; no garantiza disponibilidad continua.
+
 ## Catálogo de riesgos
 
 La consulta de los tres riesgos y su respaldo local son independientes del análisis fotográfico y no se alteran con esta integración. El catálogo conserva la revisión del 17 de noviembre. La sincronización de la base publicada en Render que estaba pendiente debe revisarse por separado; no se ejecutan migraciones ni se modifican datos PostgreSQL en esta tarea.
