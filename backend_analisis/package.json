@@ -1,0 +1,13 @@
+{
+    "name": "riesgora-analisis",
+    "version": "2.0.0",
+    "private": true,
+    "description": "Servicio de análisis fotográfico; la credencial de Gemini permanece en el servidor.",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "start": "node server.js",
+        "test": "node --test server.test.js"
+    }
+}

@@ -1,0 +1,53 @@
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/riesgos_tarjeta">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="@dimen/espaciado_16">
+
+        <TextView
+            android:id="@+id/txt_analisis_numero_accion"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="@dimen/espaciado_12"
+            android:background="@drawable/analisis_numero_fondo"
+            android:fontFamily="sans-serif"
+            android:gravity="center"
+            android:textColor="@color/color_principal"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txt_analisis_accion"
+                style="@style/riesgos_texto"
+                android:textIsSelectable="true" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_analisis_detalle_accion"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espaciado_4"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="@dimen/alto_control_accesible"
+                android:text="@string/analisis_ver_completa"
+                android:textAllCaps="false"
+                android:visibility="gone"
+                app:cornerRadius="@dimen/radio_boton"
+                app:icon="@drawable/analisis_ic_expandir"
+                app:iconGravity="textEnd"
+                app:iconPadding="@dimen/espaciado_4" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -10,6 +10,7 @@ import android.graphics.Typeface
 import android.view.ContextThemeWrapper
 import android.net.Uri
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -23,13 +24,17 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.google.android.material.button.MaterialButton
+import com.riesgosra.app.analisis.model.ResultadoAnalisis
 import com.riesgosra.app.analisis.presenter.AnalisisPresenter
 import com.riesgosra.app.analisis.presenter.AnalisisView
 import com.riesgosra.app.R
+import com.riesgosra.app.login.model.data.SesionManager
 import java.io.File
 import java.util.UUID
 
@@ -41,7 +46,10 @@ class AnalisisFragment : Fragment(), AnalisisView {
     private var reintentar: MaterialButton? = null
     private var progreso: ProgressBar? = null
     private var estado: TextView? = null
-    private var resultado: TextView? = null
+    private var contenedorResultado: LinearLayout? = null
+    private var resultadoMostrado: ResultadoAnalisis? = null
+    private var identificadorResultado: Int? = null
+    private val accionesAbiertas = mutableSetOf<Int>()
     private var elegirFoto: MaterialButton? = null
     private var desplazamiento: ScrollView? = null
 
@@ -57,14 +65,14 @@ class AnalisisFragment : Fragment(), AnalisisView {
                         var leidos = entrada.read(buffer)
                         while (leidos != -1) {
                             total += leidos
-                            check(total <= 15 * 1024 * 1024) { "La imagen supera 15 MB." }
+                            check(total <= 15 * 1024 * 1024) { getString(R.string.analisis_imagen_grande) }
                             salida.write(buffer, 0, leidos)
                             leidos = entrada.read(buffer)
                         }
                     }
                 }
                 presentador.cargarFoto(archivo)
-            }.onFailure { mostrarMensaje("No se pudo abrir la imagen. Elige una fotografía de menos de 15 MB.") }
+            }.onFailure { mostrarMensaje(getString(R.string.analisis_error_imagen)) }
         }
     }
 
@@ -78,18 +86,22 @@ class AnalisisFragment : Fragment(), AnalisisView {
             if (exito && archivo.length() > 0) presentador.cargarFoto(archivo)
             else {
                 archivo.delete()
-                mostrarMensaje("No se guardó una fotografía. Puedes volver a intentarlo.")
+                mostrarMensaje(getString(R.string.analisis_error_foto_guardada))
             }
         }
     }
     private val permisoCamara = registerForActivityResult(ActivityResultContracts.RequestPermission()) { permitido ->
         if (permitido) abrirCamara()
-        else mostrarMensaje("Se necesita permiso de cámara. Puedes habilitarlo en los ajustes de la aplicación.")
+        else mostrarMensaje(getString(R.string.analisis_error_permiso_camara))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         fotoPendiente = savedInstanceState?.getString("foto_pendiente")?.let(Uri::parse)
+        if (savedInstanceState?.containsKey(IDENTIFICADOR_RESULTADO) == true) {
+            identificadorResultado = savedInstanceState.getInt(IDENTIFICADOR_RESULTADO)
+            accionesAbiertas.addAll(savedInstanceState.getIntArray(ACCIONES_ABIERTAS)?.toList().orEmpty())
+        }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -131,38 +143,71 @@ class AnalisisFragment : Fragment(), AnalisisView {
         })
         texto(getString(R.string.analisis_introduccion))
         imagen = ImageView(contexto).apply {
-            contentDescription = "Fotografía seleccionada para analizar"
+            id = R.id.img_analisis_foto
+            contentDescription = getString(R.string.analisis_foto_descripcion)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setBackgroundColor(ContextCompat.getColor(contexto, R.color.color_secondary))
-            columna.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(240)))
+            setBackgroundResource(R.drawable.bg_icono_secundario)
+            clipToOutline = true
+            columna.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(200)))
+        }
+        val botonesFoto = LinearLayout(contexto).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(8)
+                bottomMargin = dp(16)
+            }
         }
         tomarFoto = MaterialButton(contexto).apply {
-            minHeight = dp(48)
+            id = R.id.btn_analisis_tomar_foto
+            minHeight = resources.getDimensionPixelSize(R.dimen.altura_boton)
+            minWidth = 0
             cornerRadius = dp(12)
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            text = "Tomar fotografía"
+            insetTop = 0
+            insetBottom = 0
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(4)
+            }
+            setText(R.string.analisis_tomar_foto_corto)
+            setIconResource(R.drawable.ic_camara_perfil)
+            iconSize = dp(24)
+            iconPadding = dp(8)
             setOnClickListener {
                 ocultarTeclado()
                 if (ContextCompat.checkSelfPermission(contexto, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                     abrirCamara()
                 } else permisoCamara.launch(Manifest.permission.CAMERA)
             }
-            columna.addView(this)
+            botonesFoto.addView(this)
         }
-        elegirFoto = MaterialButton(contexto).apply {
-            setText(R.string.analisis_elegir_foto)
-            minHeight = dp(48)
+        elegirFoto = MaterialButton(contexto, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            id = R.id.btn_analisis_elegir_foto
+            setText(R.string.analisis_elegir_foto_corto)
+            minHeight = resources.getDimensionPixelSize(R.dimen.altura_boton)
+            minWidth = 0
             cornerRadius = dp(12)
+            insetTop = 0
+            insetBottom = 0
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setIconResource(R.drawable.analisis_ic_galeria)
+            iconSize = dp(24)
+            iconPadding = dp(8)
             backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(contexto, R.color.color_superficie))
-            setTextColor(ContextCompat.getColor(contexto, R.color.color_principal))
             strokeWidth = dp(1)
             strokeColor = ColorStateList.valueOf(ContextCompat.getColor(contexto, R.color.color_borde))
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(4)
+            }
             setOnClickListener { galeria.launch("image/*") }
-            columna.addView(this)
+            botonesFoto.addView(this)
         }
+        columna.addView(botonesFoto)
         reintentar = MaterialButton(contexto).apply {
-            minHeight = dp(48)
+            id = R.id.btn_analisis_reintentar
+            minHeight = resources.getDimensionPixelSize(R.dimen.altura_boton)
             cornerRadius = dp(12)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setText(R.string.analisis_reintentar)
@@ -170,13 +215,25 @@ class AnalisisFragment : Fragment(), AnalisisView {
             setOnClickListener { presentador.analizar() }
             columna.addView(this)
         }
-        progreso = ProgressBar(contexto).apply { columna.addView(this) }
+        progreso = ProgressBar(contexto).apply {
+            id = R.id.progress_analisis
+            indeterminateTintList = ColorStateList.valueOf(ContextCompat.getColor(contexto, R.color.color_principal))
+            columna.addView(this)
+        }
         estado = texto(getString(R.string.analisis_inicio)).apply {
+            id = R.id.txt_analisis_estado
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
-        resultado = texto("").apply { setTextIsSelectable(true) }
-        texto(getString(R.string.analisis_aviso_breve), 14f)
+        contenedorResultado = LinearLayout(contexto).apply {
+            id = R.id.layout_analisis_resultado
+            orientation = LinearLayout.VERTICAL
+            columna.addView(this)
+        }
+        texto(getString(R.string.analisis_aviso_breve), 14f).apply {
+            setTextColor(ContextCompat.getColor(contexto, R.color.color_texto_secundario))
+        }
         val scroll = ScrollView(contexto).apply {
+            id = R.id.scroll_analisis
             isFillViewport = true
             addView(columna)
             desplazamiento = this
@@ -194,7 +251,7 @@ class AnalisisFragment : Fragment(), AnalisisView {
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() = volver()
             })
-        presentador.adjuntar(this)
+        presentador.adjuntar(this, SesionManager(requireContext()).obtenerToken())
     }
 
     private fun abrirCamara() {
@@ -208,10 +265,10 @@ class AnalisisFragment : Fragment(), AnalisisView {
             camara.launch(uri)
         } catch (_: ActivityNotFoundException) {
             limpiarFotoPendiente()
-            mostrarMensaje("No hay una aplicación de cámara disponible en este dispositivo.")
+            mostrarMensaje(getString(R.string.analisis_error_sin_camara))
         } catch (_: Exception) {
             limpiarFotoPendiente()
-            mostrarMensaje("No se pudo abrir la cámara. Comprueba los permisos y que el dispositivo tenga una cámara activa.")
+            mostrarMensaje(getString(R.string.analisis_error_abrir_camara))
         }
     }
 
@@ -222,11 +279,12 @@ class AnalisisFragment : Fragment(), AnalisisView {
 
     private fun mostrarMensaje(mensaje: String) {
         estado?.text = mensaje
+        estado?.setTextColor(ContextCompat.getColor(requireContext(), R.color.color_error))
         estado?.isVisible = true
     }
 
-    override fun mostrarEstado(foto: Bitmap?, ocupado: Boolean, resultado: String, error: String?) {
-        val resultadoAnterior = this.resultado?.text?.toString().orEmpty()
+    override fun mostrarEstado(foto: Bitmap?, ocupado: Boolean, resultado: ResultadoAnalisis?, error: String?) {
+        val resultadoAnterior = resultadoMostrado
         imagen?.setImageBitmap(foto)
         imagen?.isVisible = foto != null
         tomarFoto?.isEnabled = !ocupado
@@ -235,15 +293,94 @@ class AnalisisFragment : Fragment(), AnalisisView {
         progreso?.isVisible = ocupado
         estado?.text = error ?: when {
             ocupado -> getString(R.string.analisis_procesando)
-            resultado.isNotBlank() -> getString(R.string.analisis_resultado)
             else -> getString(R.string.analisis_inicio)
         }
-        estado?.isVisible = ocupado || error != null
-        this.resultado?.text = resultado
-        if (resultado.isNotBlank() && resultado != resultadoAnterior) {
+        estado?.setTextColor(ContextCompat.getColor(requireContext(),
+            if (error == null) R.color.color_texto_secundario else R.color.color_error))
+        estado?.isVisible = ocupado || error != null || resultado == null
+        mostrarResultado(resultado)
+        if (resultado != null && resultado != resultadoAnterior) {
             desplazamiento?.post {
-                desplazamiento?.smoothScrollTo(0, this.resultado?.top ?: 0)
+                desplazamiento?.smoothScrollTo(0, contenedorResultado?.top ?: 0)
             }
+        }
+    }
+
+    private fun mostrarResultado(resultado: ResultadoAnalisis?) {
+        val contenedor = contenedorResultado ?: return
+        if (resultado == resultadoMostrado && contenedor.childCount > 0) return
+        contenedor.removeAllViews()
+        contenedor.isVisible = resultado != null
+        resultadoMostrado = resultado
+        if (resultado == null) {
+            identificadorResultado = null
+            accionesAbiertas.clear()
+            return
+        }
+        if (identificadorResultado != resultado.hashCode()) accionesAbiertas.clear()
+        identificadorResultado = resultado.hashCode()
+        val contexto = contenedor.context
+        val inflador = LayoutInflater.from(contexto)
+        contenedor.addView(inflador.inflate(R.layout.analisis_tarjeta_resumen, contenedor, false).apply {
+            findViewById<TextView>(R.id.txt_analisis_resumen).text = resultado.resumen
+        })
+        contenedor.addView(TextView(contexto).apply {
+            setText(R.string.analisis_acciones_titulo)
+            textSize = 18f
+            setTextColor(ContextCompat.getColor(contexto, R.color.color_texto_principal))
+            setTypeface(Typeface.create("sans-serif", Typeface.NORMAL), Typeface.BOLD)
+            ViewCompat.setAccessibilityHeading(this, true)
+        })
+        contenedor.addView(TextView(contexto).apply {
+            setText(R.string.analisis_acciones_ayuda)
+            textSize = 14f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(ContextCompat.getColor(contexto, R.color.color_texto_secundario))
+            setPadding(0, dp(4), 0, dp(12))
+        })
+        val acciones = LinearLayout(contexto).apply {
+            id = R.id.layout_analisis_acciones
+            orientation = LinearLayout.VERTICAL
+        }
+        resultado.acciones.forEachIndexed { posicion, indicacion ->
+            val tarjeta = inflador.inflate(R.layout.analisis_item_accion, acciones, false)
+            tarjeta.findViewById<TextView>(R.id.txt_analisis_numero_accion).apply {
+                text = (posicion + 1).toString()
+                contentDescription = getString(R.string.analisis_paso, posicion + 1, resultado.acciones.size)
+            }
+            configurarDetalleAccion(tarjeta, posicion, indicacion)
+            acciones.addView(tarjeta)
+        }
+        contenedor.addView(acciones)
+    }
+
+    private fun configurarDetalleAccion(tarjeta: View, posicion: Int, indicacion: String) {
+        val contenido = tarjeta.findViewById<TextView>(R.id.txt_analisis_accion)
+        val boton = tarjeta.findViewById<MaterialButton>(R.id.btn_analisis_detalle_accion)
+        contenido.text = indicacion
+        contenido.ellipsize = TextUtils.TruncateAt.END
+        fun actualizarDetalle() {
+            val expandida = posicion in accionesAbiertas
+            contenido.maxLines = if (expandida || posicion == 0) Int.MAX_VALUE else LINEAS_ACCION
+            boton.setText(if (expandida) R.string.analisis_ver_menos else R.string.analisis_ver_completa)
+            boton.setIconResource(if (expandida) R.drawable.analisis_ic_contraer else R.drawable.analisis_ic_expandir)
+            boton.contentDescription = getString(
+                if (expandida) R.string.analisis_contraer_accion else R.string.analisis_ver_accion,
+                posicion + 1
+            )
+            ViewCompat.setStateDescription(boton, getString(
+                if (expandida) R.string.analisis_estado_expandido else R.string.analisis_estado_contraido))
+        }
+        actualizarDetalle()
+        contenido.doOnLayout {
+            val disposicion = contenido.layout
+            boton.isVisible = posicion != 0 && (posicion in accionesAbiertas ||
+                (disposicion != null && (disposicion.lineCount > LINEAS_ACCION ||
+                    (0 until disposicion.lineCount).any { disposicion.getEllipsisCount(it) > 0 })))
+        }
+        boton.setOnClickListener {
+            if (!accionesAbiertas.add(posicion)) accionesAbiertas.remove(posicion)
+            actualizarDetalle()
         }
     }
 
@@ -261,6 +398,8 @@ class AnalisisFragment : Fragment(), AnalisisView {
 
     override fun onSaveInstanceState(outState: Bundle) {
         fotoPendiente?.let { outState.putString("foto_pendiente", it.toString()) }
+        identificadorResultado?.let { outState.putInt(IDENTIFICADOR_RESULTADO, it) }
+        outState.putIntArray(ACCIONES_ABIERTAS, accionesAbiertas.toIntArray())
         super.onSaveInstanceState(outState)
     }
 
@@ -271,9 +410,16 @@ class AnalisisFragment : Fragment(), AnalisisView {
         reintentar = null
         progreso = null
         estado = null
-        resultado = null
+        contenedorResultado = null
+        resultadoMostrado = null
         elegirFoto = null
         desplazamiento = null
         super.onDestroyView()
+    }
+
+    private companion object {
+        const val IDENTIFICADOR_RESULTADO = "identificador_resultado_analisis"
+        const val ACCIONES_ABIERTAS = "acciones_abiertas_analisis"
+        const val LINEAS_ACCION = 3
     }
 }

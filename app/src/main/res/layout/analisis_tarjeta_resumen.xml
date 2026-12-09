@@ -1,0 +1,39 @@
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/riesgos_tarjeta">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/espaciado_16">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="@dimen/espaciado_8"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_informacion" />
+
+            <TextView
+                style="@style/riesgos_texto"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="@string/analisis_observacion"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@id/txt_analisis_resumen"
+            style="@style/riesgos_texto"
+            android:layout_marginTop="@dimen/espaciado_12"
+            android:textIsSelectable="true" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: riesgora-analisis
+    runtime: node
+    plan: free
+    rootDir: backend_analisis
+    buildCommand: node --check server.js
+    startCommand: node server.js
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.1
+      - key: ANALISIS_MODO
+        value: publico
+      - key: ANALISIS_HOST
+        value: 0.0.0.0
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ANALISIS_AUTH_URL
+        value: https://riesgo-rapp-iuxu.onrender.com/ruta_protegida.php
+      - key: ANALISIS_LIMITE_MINUTO
+        value: 6
+      - key: ANALISIS_LIMITE_DIA
+        value: 30
+      - key: ANALISIS_LIMITE_TOTAL_DIA
+        value: 300
+      - key: ANALISIS_SIMULTANEOS
+        value: 2

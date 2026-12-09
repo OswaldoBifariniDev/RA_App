@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -23,15 +25,18 @@ android {
             .getOrElse("http://127.0.0.1:3000/")
         require(riesgosApiUrl.endsWith("/") && !riesgosApiUrl.contains('"'))
         buildConfigField("String", "RIESGOS_API_URL", "\"$riesgosApiUrl\"")
-        val claveGemini = providers.environmentVariable("RIESGORA_GEMINI_API_KEY").orNull
-            ?: providers.exec {
-                commandLine("powershell.exe", "-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File",
-                    rootProject.file("backend_analisis/leer_clave_compilacion.ps1").absolutePath)
-            }.standardOutput.asText.get().trim()
-        require(claveGemini.length in 20..512 && claveGemini.all { it.code in 33..126 }) {
-            "Configura el acceso privado a Gemini antes de compilar."
+        // La credencial de Gemini permanece en el servidor compartido.
+        val analisisApiUrl = providers.gradleProperty("analisisApiUrl")
+            .getOrElse("")
+        if (analisisApiUrl.isNotEmpty()) {
+            require(analisisApiUrl.endsWith("/") &&
+                analisisApiUrl.none { it == '"' || it == '\\' || it.isISOControl() })
+            val direccionAnalisis = URI(analisisApiUrl)
+            require(direccionAnalisis.scheme in listOf("https", "http") &&
+                !direccionAnalisis.host.isNullOrBlank() && direccionAnalisis.rawUserInfo == null &&
+                direccionAnalisis.rawQuery == null && direccionAnalisis.rawFragment == null)
         }
-        buildConfigField("String", "GEMINI_API_KEY", groovy.json.JsonOutput.toJson(claveGemini))
+        buildConfigField("String", "ANALISIS_API_URL", groovy.json.JsonOutput.toJson(analisisApiUrl))
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
