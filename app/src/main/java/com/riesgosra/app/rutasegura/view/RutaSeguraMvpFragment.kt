@@ -64,7 +64,18 @@ open class RutaSeguraMvpFragment :
             this,
             RutaSeguraModelo(requireContext())
         )
+
+        // Permitir iniciar el recorrido desde la ilustración
+        view.findViewById<MaterialCardView>(
+            R.id.card_ilustracion_ruta
+        ).setOnClickListener {
+            presentador?.alPulsarActivarCamara()
+        }
+
+
     }
+
+
 
     private fun inicializarComponentes(view: View) {
 

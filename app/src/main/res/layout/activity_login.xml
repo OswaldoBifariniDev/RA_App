@@ -64,7 +64,7 @@
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/txt_identificador"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/altura_campo"
+            android:layout_height="@dimen/alto_control_accesible"
             android:hint="@string/hint_identificador"
             android:inputType="text"
             android:textColor="@color/texto"
@@ -121,7 +121,7 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_iniciar_sesion"
         android:layout_width="0dp"
-        android:layout_height="@dimen/altura_boton"
+        android:layout_height="@dimen/alto_control_accesible"
         android:layout_marginTop="@dimen/espaciado_32"
         android:text="@string/btn_iniciar_sesion"
         android:textAllCaps="false"

@@ -10,7 +10,7 @@
     <string name="hint_nombre">Escribe tu nombre</string>
     <string name="hint_identificacion">Escribe tu cédula o pasaporte</string>
     <string name="hint_correo">correo@ejemplo.com</string>
-    <string name="hint_contrasena_registro">Mínimo 6 caracteres</string>
+    <string name="hint_contrasena_registro">Mínimo 8 caracteres</string>
     <string name="txt_ir_login">¿Ya tienes cuenta? Inicia Sesión</string>
     <string name="mensaje_registro_exitoso">¡Registro exitoso!</string>
     <string name="error_registro_campos_obligatorios">Todos los campos son obligatorios</string>
@@ -20,6 +20,7 @@
     <string name="navigation_inicio">Inicio</string>
     <string name="navigation_riesgos">Riesgos</string>
     <string name="navigation_simulacros">Análisis de\nRiesgo</string>
+    <string name="navigation_analisis_corto">Análisis</string>
     <string name="navigation_ruta_segura">Ruta segura</string>
     <string name="navigation_perfil">Perfil</string>
     <string name="descripcion_marca">Escudo de Aula Segura</string>
@@ -74,4 +75,21 @@
     <string name="error_contrasena_vacia">
         Ingrese su contraseña.
     </string>
+
+
+    <!-- Textos del registro de usuarios -->
+
+    <string name="etiqueta_tipo_identificacion">Tipo de identificación</string>
+
+    <string name="opcion_cedula">Cédula</string>
+
+    <string name="opcion_pasaporte">Pasaporte</string>
+
+    <string name="hint_cedula">Ingresa los 10 dígitos de tu cédula</string>
+
+    <string name="hint_pasaporte">Escribe tu número de pasaporte</string>
+
+    <string name="requisitos_contrasena_registro">Utiliza al menos 8 caracteres, una mayúscula, una minúscula, un número y un símbolo.</string>
+
+
 </resources>

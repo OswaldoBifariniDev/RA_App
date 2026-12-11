@@ -6,6 +6,7 @@ import com.riesgosra.app.login.model.network.InicioSesionRequest
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import android.util.Log
+import com.riesgosra.app.login.model.data.UsuarioAutenticado
 
 class LoginPresenter(
     private val view: LoginView,
@@ -69,7 +70,7 @@ class LoginPresenter(
                     }
 
                     sesionManager.guardarToken(token)
-                    verificarAccesoProtegido(token)
+                    verificarAccesoProtegido(token, respuesta.usuario)
                 }
             } catch (exception: Exception) {
                 Log.e("LoginPresenter", "Error al iniciar sesión", exception)
@@ -82,13 +83,21 @@ class LoginPresenter(
         }
     }
 
-    private fun verificarAccesoProtegido(token: String) {
+    private fun verificarAccesoProtegido(
+        token: String,
+        usuario: UsuarioAutenticado?
+    ) {
         backgroundExecutor.execute {
             try {
                 val resultado = apiService.accederRutaProtegida(token)
                 mainExecutor.execute {
                     view.ocultarCargando()
                     if (resultado.first) {
+
+                        usuario?.let {
+                            sesionManager.guardarDatosUsuario(it)
+                        }
+
                         view.mostrarInicioSesionExitoso()
                         view.mostrarAccesoAutorizado()
                         view.abrirPantallaPrincipal()

@@ -2,8 +2,10 @@ package com.riesgosra.app.login.view.auth
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.widget.Button
 import android.widget.EditText
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -27,30 +29,88 @@ class RegistroActivity : AppCompatActivity() {
         val btnRegistrar = findViewById<Button>(R.id.btn_registrar)
         val txtIrLogin = findViewById<TextView>(R.id.txt_ir_login)
 
+        val rgTipoIdentificacion = findViewById<RadioGroup>(
+            R.id.rg_tipo_identificacion
+        )
+
+        // Cambiar el campo según el tipo de identificación
+        rgTipoIdentificacion.setOnCheckedChangeListener { _, checkedId ->
+
+            etIdentificacion.text.clear()
+
+            if (checkedId == R.id.rb_cedula) {
+
+                etIdentificacion.inputType =
+                    InputType.TYPE_CLASS_NUMBER
+
+                etIdentificacion.hint =
+                    getString(R.string.hint_cedula)
+
+            } else {
+
+                etIdentificacion.inputType =
+                    InputType.TYPE_CLASS_TEXT or
+                            InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or
+                            InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+
+                etIdentificacion.hint =
+                    getString(R.string.hint_pasaporte)
+            }
+        }
+
+        // Botón de registro
         btnRegistrar.setOnClickListener {
+
             val nombre = etNombreApellido.text.toString()
             val identificacion = etIdentificacion.text.toString()
             val correo = etCorreoElectronico.text.toString()
             val contrasena = etContrasena.text.toString()
 
-            viewModel.validarRegistro(nombre, identificacion, correo, contrasena)
+            val tipoIdentificacion =
+                if (rgTipoIdentificacion.checkedRadioButtonId == R.id.rb_cedula) {
+                    "cedula"
+                } else {
+                    "pasaporte"
+                }
+
+            viewModel.validarRegistro(
+                nombre,
+                identificacion,
+                correo,
+                contrasena,
+                tipoIdentificacion
+            )
         }
 
+        // Regresar al inicio de sesión
         txtIrLogin.setOnClickListener {
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
         }
 
+        // Registro exitoso
         viewModel.registroExitoso.observe(this) { exito ->
             if (exito) {
-                Toast.makeText(this, "Cuenta creada. Inicia sesion con tu correo o identificacion.", Toast.LENGTH_LONG).show()
+
+                Toast.makeText(
+                    this,
+                    "Cuenta creada. Inicia sesión con tu correo o identificación.",
+                    Toast.LENGTH_LONG
+                ).show()
+
                 startActivity(Intent(this, LoginActivity::class.java))
                 finish()
             }
         }
 
+        // Mostrar errores
         viewModel.mensajeError.observe(this) { error ->
-            Toast.makeText(this, error, Toast.LENGTH_SHORT).show()
+
+            Toast.makeText(
+                this,
+                error,
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 }

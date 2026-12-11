@@ -19,6 +19,7 @@ import com.riesgosra.app.login.model.network.ApiService
 import com.riesgosra.app.login.presenter.LoginPresenter
 import com.riesgosra.app.login.presenter.LoginView
 import java.util.concurrent.Executor
+import android.view.View
 
 class LoginActivity : AppCompatActivity(), LoginView {
 
@@ -216,24 +217,34 @@ class LoginActivity : AppCompatActivity(), LoginView {
 
     private fun configurarInsets() {
 
+        val layoutPrincipal =
+            findViewById<View>(R.id.layout_principal)
+
+        // Conservar los espacios definidos en el XML
+        val paddingIzquierdo = layoutPrincipal.paddingLeft
+        val paddingSuperior = layoutPrincipal.paddingTop
+        val paddingDerecho = layoutPrincipal.paddingRight
+        val paddingInferior = layoutPrincipal.paddingBottom
+
         ViewCompat.setOnApplyWindowInsetsListener(
-            findViewById(R.id.layout_principal)
+            layoutPrincipal
         ) { vista, insets ->
 
-            val systemBars =
-                insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-                )
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
 
             vista.setPadding(
-                systemBars.left,
-                systemBars.top,
-                systemBars.right,
-                systemBars.bottom
+                paddingIzquierdo + systemBars.left,
+                paddingSuperior + systemBars.top,
+                paddingDerecho + systemBars.right,
+                paddingInferior + systemBars.bottom
             )
 
             insets
         }
+
+        ViewCompat.requestApplyInsets(layoutPrincipal)
     }
 
     override fun onDestroy() {

@@ -42,21 +42,53 @@
             android:inputType="textPersonName"
             android:layout_marginBottom="@dimen/espaciado_grande"/>
 
-        <!-- Campo Identificación -->
+        <!-- Tipo de Identificación -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/etiqueta_identificacion"
+            android:text="@string/etiqueta_tipo_identificacion"
             android:textColor="@color/color_texto_secundario"
             android:textSize="@dimen/tamano_texto_cuerpo"
             android:layout_marginBottom="@dimen/espaciado_minimo"/>
+
+        <RadioGroup
+            android:id="@+id/rg_tipo_identificacion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:checkedButton="@+id/rb_cedula"
+            android:layout_marginBottom="@dimen/espaciado_minimo">
+
+            <RadioButton
+                android:id="@+id/rb_cedula"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/opcion_cedula"
+                android:buttonTint="@color/color_principal"
+                android:textColor="@color/color_texto_principal"/>
+
+            <RadioButton
+                android:id="@+id/rb_pasaporte"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/opcion_pasaporte"
+                android:buttonTint="@color/color_principal"
+                android:textColor="@color/color_texto_principal"/>
+
+        </RadioGroup>
+
+        <!-- Campo Identificación -->
         <EditText
             android:id="@+id/et_identificacion"
             android:layout_width="match_parent"
             android:layout_height="@dimen/alto_control_accesible"
             android:background="@drawable/bg_textfield"
             android:paddingHorizontal="@dimen/espaciado_grande"
-            android:hint="@string/hint_identificacion"
+            android:hint="@string/hint_cedula"
             android:textColor="@color/color_texto_principal"
             android:textColorHint="@color/color_texto_secundario"
             android:inputType="number"
@@ -82,6 +114,7 @@
             android:inputType="textEmailAddress"
             android:layout_marginBottom="@dimen/espaciado_grande"/>
 
+
         <!-- Campo Contraseña -->
         <TextView
             android:layout_width="match_parent"
@@ -101,6 +134,17 @@
             android:textColorHint="@color/color_texto_secundario"
             android:inputType="textPassword"
             android:layout_marginBottom="@dimen/espaciado_extra_grande"/>
+
+
+        <TextView
+            android:id="@+id/txt_requisitos_contrasena"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/requisitos_contrasena_registro"
+            android:textColor="@color/color_texto_secundario"
+            android:textSize="12sp"
+            android:layout_marginBottom="@dimen/espaciado_grande"/>
+
 
         <!-- Botón Principal -->
         <Button

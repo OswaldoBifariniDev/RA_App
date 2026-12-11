@@ -110,7 +110,11 @@ class ApiService {
                 identificadorUsuario =
                     it.getString("identificadorUsuario"),
                 rolUsuario =
-                    it.getString("rolUsuario")
+                    it.getString("rolUsuario"),
+                nombreApellido =
+                    it.optString("nombreApellido", ""),
+                correoElectronico =
+                    it.optString("correoElectronico", "")
             )
         }
 

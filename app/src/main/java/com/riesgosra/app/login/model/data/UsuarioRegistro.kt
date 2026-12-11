@@ -1,9 +1,10 @@
 package com.riesgosra.app.login.model.data
 
 data class UsuarioRegistro(
-    val idUsuario: String = "", // aqyui va el id interno d la db
+    val idUsuario: String = "",
     val nombreApellido: String = "",
-    val numeroIdentificacion: String = "", // cedula o Pasaporte
+    val numeroIdentificacion: String = "",
     val correoElectronico: String = "",
-    val contrasena: String = "" // lo ideal seria usar encroptacion
+    val contrasena: String = "",
+    val tipoIdentificacion: String = ""
 )

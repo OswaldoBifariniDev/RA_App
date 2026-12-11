@@ -17,7 +17,7 @@
         <item
             android:id="@+id/navigation_simulacros"
             android:icon="@drawable/ic_simulacros"
-            android:title="@string/navigation_simulacros" />
+            android:title="@string/navigation_analisis_corto" />
 
         <item
             android:id="@+id/navigation_ruta_segura"

@@ -93,7 +93,7 @@
                                 android:clipToOutline="true"
                                 android:contentDescription="@string/descripcion_foto_perfil"
                                 android:scaleType="centerCrop"
-                                android:src="@drawable/foto_perfil_demo"
+                                android:src="@drawable/ic_perfil"
                                 tools:targetApi="21" />
 
                             <FrameLayout
@@ -140,7 +140,8 @@
                         android:gravity="center"
                         android:lineSpacingExtra="@dimen/espaciado_minimo"
                         android:padding="@dimen/espaciado_medio"
-                        android:text="@string/perfil_frase"
+                        android:id="@+id/txt_frase_perfil"
+                        android:text="@string/perfil_sin_descripcion"
                         android:textColor="@color/color_text_secondary"
                         android:textSize="@dimen/tamano_texto_cuerpo" />
                 </LinearLayout>
@@ -208,18 +209,30 @@
                     layout="@layout/item_perfil_dato_descripcion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_editar_descripcion"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/alto_control_accesible"
+                    android:layout_marginTop="@dimen/espaciado_medio"
+                    android:text="@string/perfil_editar_descripcion"
+                    android:textAllCaps="false"
+                    android:textColor="@color/color_principal"
+                    app:cornerRadius="@dimen/radio_boton"
+                    app:strokeColor="@color/color_principal" />
+
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_cerrar_sesion"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="@dimen/alto_boton_perfil"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/espaciado_grande"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minWidth="320dp"
-                android:maxWidth="360dp"
                 android:text="@string/perfil_cerrar_sesion"
                 android:textAllCaps="false"
                 android:textColor="@color/color_surface"

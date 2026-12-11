@@ -36,6 +36,7 @@ class UsuarioRepository {
                         put("numeroIdentificacion", usuario.numeroIdentificacion.trim())
                         put("correoElectronico", usuario.correoElectronico.trim())
                         put("contrasena", usuario.contrasena)
+                        put("tipoIdentificacion", usuario.tipoIdentificacion)
                     }
                     conexion.outputStream.use { it.write(cuerpo.toString().toByteArray(Charsets.UTF_8)) }
                     val codigo = conexion.responseCode

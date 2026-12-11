@@ -1,8 +1,6 @@
 package com.riesgosra.app.login.view.main
 
 import android.os.Bundle
-import android.widget.TextView
-import android.view.Gravity
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -18,6 +16,7 @@ import com.riesgosra.app.analisis.view.AnalisisFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.riesgosra.app.R
 import com.riesgosra.app.riesgos.view.NavegacionRiesgos
+import com.riesgosra.app.login.model.data.SesionManager
 
 class MainActivity : AppCompatActivity(), NavegacionRiesgos, NavegacionAnalisis {
 
@@ -42,21 +41,20 @@ class MainActivity : AppCompatActivity(), NavegacionRiesgos, NavegacionAnalisis 
         }
 
         navegacionInferior = findViewById(R.id.navegacion_inferior)
-        val destinoAnalisis = navegacionInferior.findViewById<android.view.View>(R.id.navigation_simulacros)
-        listOf(
-            com.google.android.material.R.id.navigation_bar_item_small_label_view,
-            com.google.android.material.R.id.navigation_bar_item_large_label_view
-        ).forEach { idEtiqueta ->
-            destinoAnalisis.findViewById<TextView>(idEtiqueta)?.apply {
-                isSingleLine = false
-                maxLines = 2
-                ellipsize = null
-                gravity = Gravity.CENTER
-            }
+
+        // Evitar que la navegación aplique dos veces
+        // los espacios de las barras del sistema
+        ViewCompat.setOnApplyWindowInsetsListener(
+            navegacionInferior
+        ) { vista, insets ->
+
+            vista.setPadding(0, 0, 0, 0)
+
+            insets
         }
-        destinoAnalisis.findViewById<android.view.View>(
-            com.google.android.material.R.id.navigation_bar_item_icon_container
-        )?.translationY = -8 * resources.displayMetrics.density
+
+        ViewCompat.requestApplyInsets(navegacionInferior)
+
         destinoActual = savedInstanceState?.getInt(CLAVE_DESTINO_ACTUAL) ?: R.id.navigation_inicio
         destinoAnteriorRiesgos = savedInstanceState?.getInt(CLAVE_DESTINO_ANTERIOR) ?: R.id.navigation_inicio
         destinoAnteriorAnalisis = savedInstanceState?.getInt(CLAVE_ANTERIOR_ANALISIS) ?: R.id.navigation_inicio
@@ -107,7 +105,19 @@ class MainActivity : AppCompatActivity(), NavegacionRiesgos, NavegacionAnalisis 
 
     private fun obtenerFragment(menuItemId: Int): Fragment? {
         return when (menuItemId) {
-            R.id.navigation_inicio -> InicioFragment()
+            R.id.navigation_inicio -> {
+
+                val nombreCompleto =
+                    SesionManager(this).obtenerNombre()
+
+                val primerNombre = nombreCompleto
+                    .trim()
+                    .split(Regex("\\s+"))
+                    .firstOrNull()
+                    .orEmpty()
+
+                InicioFragment.crearConNombre(primerNombre)
+            }
             R.id.navigation_riesgos -> RiesgosFragment()
             R.id.navigation_simulacros -> AnalisisFragment()
             R.id.navigation_ruta_segura -> RutaSeguraFragment()
