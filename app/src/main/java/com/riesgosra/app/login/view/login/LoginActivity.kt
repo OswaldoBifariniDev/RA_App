@@ -153,35 +153,6 @@ class LoginActivity : AppCompatActivity(), LoginView {
         inputContrasena.error = mensaje
     }
 
-    override fun mostrarInicioSesionExitoso() {
-
-        Toast.makeText(
-            this,
-            "Inicio de sesión correcto.",
-            Toast.LENGTH_SHORT
-        ).show()
-    }
-
-    override fun mostrarAccesoAutorizado() {
-
-        Toast.makeText(
-            this,
-            "Acceso autorizado a la API.",
-            Toast.LENGTH_SHORT
-        ).show()
-    }
-
-    override fun mostrarMensaje(
-        mensaje: String
-    ) {
-
-        Toast.makeText(
-            this,
-            mensaje,
-            Toast.LENGTH_SHORT
-        ).show()
-    }
-
     override fun mostrarError(
         mensaje: String
     ) {
@@ -210,6 +181,8 @@ class LoginActivity : AppCompatActivity(), LoginView {
 
         btnIniciarSesion.isEnabled =
             habilitado
+
+        findViewById<View>(R.id.btn_registrarse).isEnabled = habilitado
 
         btnIniciarSesion.text =
             texto

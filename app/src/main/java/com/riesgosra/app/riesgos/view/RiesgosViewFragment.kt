@@ -218,9 +218,7 @@ open class RiesgosViewFragment : Fragment(R.layout.fragment_riesgos), RiesgosCon
     }
 
     override fun mostrarDatosGuardados(catalogoIncluido: Boolean) {
-        if (!catalogoIncluido) {
-            mostrarAviso(R.string.riesgos_datos_guardados)
-        }
+        mostrarAviso(if (catalogoIncluido) R.string.riesgos_catalogo_incluido else R.string.riesgos_datos_guardados)
     }
 
     private fun mostrarAviso(mensaje: Int) {

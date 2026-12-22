@@ -1,6 +1,5 @@
 package com.riesgosra.app.login.view.auth
 
-import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
 import android.widget.Button
@@ -12,7 +11,6 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.riesgosra.app.R
 import com.riesgosra.app.login.presenter.RegistroViewModel
-import com.riesgosra.app.login.view.login.LoginActivity
 
 class RegistroActivity : AppCompatActivity() {
 
@@ -33,30 +31,10 @@ class RegistroActivity : AppCompatActivity() {
             R.id.rg_tipo_identificacion
         )
 
-        // Cambiar el campo según el tipo de identificación
-        rgTipoIdentificacion.setOnCheckedChangeListener { _, checkedId ->
-
-            etIdentificacion.text.clear()
-
-            if (checkedId == R.id.rb_cedula) {
-
-                etIdentificacion.inputType =
-                    InputType.TYPE_CLASS_NUMBER
-
-                etIdentificacion.hint =
-                    getString(R.string.hint_cedula)
-
-            } else {
-
-                etIdentificacion.inputType =
-                    InputType.TYPE_CLASS_TEXT or
-                            InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or
-                            InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-
-                etIdentificacion.hint =
-                    getString(R.string.hint_pasaporte)
-            }
-        }
+        val tipoGuardado = savedInstanceState?.getInt(CLAVE_TIPO, R.id.rb_cedula)
+            ?: R.id.rb_cedula
+        rgTipoIdentificacion.check(tipoGuardado)
+        actualizarCampoIdentificacion(etIdentificacion, tipoGuardado)
 
         // Botón de registro
         btnRegistrar.setOnClickListener {
@@ -84,8 +62,12 @@ class RegistroActivity : AppCompatActivity() {
 
         // Regresar al inicio de sesión
         txtIrLogin.setOnClickListener {
-            startActivity(Intent(this, LoginActivity::class.java))
             finish()
+        }
+
+        viewModel.registroEnCurso.observe(this) { enCurso ->
+            btnRegistrar.isEnabled = !enCurso
+            btnRegistrar.setText(if (enCurso) R.string.registro_en_curso else R.string.btn_registrar)
         }
 
         // Registro exitoso
@@ -94,11 +76,10 @@ class RegistroActivity : AppCompatActivity() {
 
                 Toast.makeText(
                     this,
-                    "Cuenta creada. Inicia sesión con tu correo o identificación.",
+                    R.string.mensaje_registro_exitoso,
                     Toast.LENGTH_LONG
                 ).show()
 
-                startActivity(Intent(this, LoginActivity::class.java))
                 finish()
             }
         }
@@ -112,5 +93,36 @@ class RegistroActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
         }
+    }
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        val identificacion = findViewById<EditText>(R.id.et_identificacion)
+        findViewById<RadioGroup>(R.id.rg_tipo_identificacion)
+            .setOnCheckedChangeListener { _, tipo ->
+                identificacion.text.clear()
+                actualizarCampoIdentificacion(identificacion, tipo)
+            }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(CLAVE_TIPO, findViewById<RadioGroup>(R.id.rg_tipo_identificacion).checkedRadioButtonId)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun actualizarCampoIdentificacion(campo: EditText, tipo: Int) {
+        if (tipo == R.id.rb_cedula) {
+            campo.inputType = InputType.TYPE_CLASS_NUMBER
+            campo.setHint(R.string.hint_cedula)
+        } else {
+            campo.inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or
+                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            campo.setHint(R.string.hint_pasaporte)
+        }
+    }
+
+    private companion object {
+        const val CLAVE_TIPO = "tipo_identificacion"
     }
 }

@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import com.riesgosra.app.analisis.model.GeminiAnalisisRepository
 import com.riesgosra.app.analisis.model.ResultadoAnalisis
 import java.io.File
+import java.io.InputStream
 import java.net.SocketTimeoutException
 import java.util.concurrent.Executors
 
@@ -34,37 +35,49 @@ class AnalisisPresenter : ViewModel() {
     fun separar() { vista = null }
 
     fun cargarFoto(archivo: File) {
-        if (ocupado) return
+        val aceptada = cargarFoto("No se pudo leer la fotografía. Vuelve a tomarla desde un lugar seguro.") {
+            try {
+                decodificarFoto(archivo)
+            } finally {
+                archivo.delete()
+            }
+        }
+        if (!aceptada) archivo.delete()
+    }
+
+    fun cargarFotoDeGaleria(directorio: File, mensajeError: String, abrirImagen: () -> InputStream?) {
+        cargarFoto(mensajeError) {
+            val archivo = File.createTempFile("analisis_", ".jpg", directorio)
+            try {
+                checkNotNull(abrirImagen()).use { entrada ->
+                    archivo.outputStream().use { salida ->
+                        val bloque = ByteArray(8192)
+                        var total = 0
+                        var leidos = entrada.read(bloque)
+                        while (leidos != -1) {
+                            total += leidos
+                            check(total <= MAX_BYTES_GALERIA)
+                            salida.write(bloque, 0, leidos)
+                            leidos = entrada.read(bloque)
+                        }
+                    }
+                }
+                decodificarFoto(archivo)
+            } finally {
+                archivo.delete()
+            }
+        }
+    }
+
+    private fun cargarFoto(mensajeError: String, cargar: () -> Bitmap): Boolean {
+        if (ocupado || cerrado) return false
         ocupado = true
+        foto = null
         resultado = null
         error = null
         actualizar()
         ejecutor.execute {
-            val carga = runCatching {
-                val limites = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeFile(archivo.path, limites)
-                check(limites.outWidth > 0 && limites.outHeight > 0) { "La cámara no devolvió una fotografía válida." }
-                var muestra = 1
-                while (maxOf(limites.outWidth, limites.outHeight) / muestra > 1600) muestra *= 2
-                val imagen = BitmapFactory.decodeFile(archivo.path, BitmapFactory.Options().apply {
-                    inSampleSize = muestra
-                }) ?: error("No se pudo abrir la fotografía.")
-                val orientacion = ExifInterface(archivo.path).getAttributeInt(
-                    ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
-                val matriz = Matrix().apply {
-                    when (orientacion) {
-                        ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> setScale(-1f, 1f)
-                        ExifInterface.ORIENTATION_ROTATE_180 -> setRotate(180f)
-                        ExifInterface.ORIENTATION_FLIP_VERTICAL -> setScale(1f, -1f)
-                        ExifInterface.ORIENTATION_TRANSPOSE -> { setRotate(90f); postScale(-1f, 1f) }
-                        ExifInterface.ORIENTATION_ROTATE_90 -> setRotate(90f)
-                        ExifInterface.ORIENTATION_TRANSVERSE -> { setRotate(270f); postScale(-1f, 1f) }
-                        ExifInterface.ORIENTATION_ROTATE_270 -> setRotate(270f)
-                    }
-                }
-                Bitmap.createBitmap(imagen, 0, 0, imagen.width, imagen.height, matriz, true)
-            }
-            archivo.delete()
+            val carga = runCatching(cargar)
             principal.post {
                 if (!cerrado) {
                     ocupado = false
@@ -74,14 +87,39 @@ class AnalisisPresenter : ViewModel() {
                             analizar()
                         },
                         onFailure = {
-                            foto = null
-                            error = "No se pudo leer la fotografía. Vuelve a tomarla desde un lugar seguro."
+                            error = mensajeError
                             actualizar()
                         }
                     )
                 }
             }
         }
+        return true
+    }
+
+    private fun decodificarFoto(archivo: File): Bitmap {
+        val limites = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(archivo.path, limites)
+        check(limites.outWidth > 0 && limites.outHeight > 0)
+        var muestra = 1
+        while (maxOf(limites.outWidth, limites.outHeight) / muestra > 1600) muestra *= 2
+        val imagen = BitmapFactory.decodeFile(archivo.path, BitmapFactory.Options().apply {
+            inSampleSize = muestra
+        }) ?: error("No se pudo abrir la fotografía.")
+        val orientacion = ExifInterface(archivo.path).getAttributeInt(
+            ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        val matriz = Matrix().apply {
+            when (orientacion) {
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> setScale(-1f, 1f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> setRotate(180f)
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> setScale(1f, -1f)
+                ExifInterface.ORIENTATION_TRANSPOSE -> { setRotate(90f); postScale(-1f, 1f) }
+                ExifInterface.ORIENTATION_ROTATE_90 -> setRotate(90f)
+                ExifInterface.ORIENTATION_TRANSVERSE -> { setRotate(270f); postScale(-1f, 1f) }
+                ExifInterface.ORIENTATION_ROTATE_270 -> setRotate(270f)
+            }
+        }
+        return Bitmap.createBitmap(imagen, 0, 0, imagen.width, imagen.height, matriz, true)
     }
 
     fun analizar() {
@@ -127,5 +165,9 @@ class AnalisisPresenter : ViewModel() {
         ejecutor.shutdownNow()
         principal.removeCallbacksAndMessages(null)
         super.onCleared()
+    }
+
+    private companion object {
+        const val MAX_BYTES_GALERIA = 15 * 1024 * 1024
     }
 }

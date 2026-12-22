@@ -88,19 +88,24 @@ class ApiRiesgosRepository(contexto: Context) : RiesgosRepository {
             check(respuesta.getBoolean("success"))
             respuesta.getJSONArray("data")
         }
+        check(registros.length() > 0)
         return List(registros.length()) { indice ->
-                val registro = registros.getJSONObject(indice)
-                Riesgo(
-                    idRiesgo = registro.getInt("id"),
-                    nombre = registro.getString("nombre"),
-                    analisisRiesgo = registro.optString("analisis_riesgo", registro.optString("analisis")),
-                    planAccion = registro.optString("plan_accion", registro.optString("planAccion")),
-                    consejosEstudiante = registro.optString("consejos_estudiante", registro.optString("consejos"))
-                ).let(::aplicarRevisionAnterior).also {
-                    check(it.nombre.isNotBlank() && it.analisisRiesgo.isNotBlank() &&
-                        it.planAccion.isNotBlank() && it.consejosEstudiante.isNotBlank())
-                }
+            val registro = registros.getJSONObject(indice)
+            fun texto(campo: String, alias: String? = null): String {
+                val valor = (registro.opt(campo) as? String)?.takeIf { it.isNotBlank() }
+                    ?: alias?.let { (registro.opt(it) as? String)?.takeIf(String::isNotBlank) }
+                return checkNotNull(valor)
             }
+            aplicarRevisionAnterior(Riesgo(
+                idRiesgo = registro.getInt("id"),
+                nombre = texto("nombre"),
+                analisisRiesgo = texto("analisis_riesgo", "analisis"),
+                planAccion = texto("plan_accion", "planAccion"),
+                consejosEstudiante = texto("consejos_estudiante", "consejos")
+            ))
+        }.also { riesgos ->
+            check(riesgos.distinctBy(Riesgo::idRiesgo).size == riesgos.size)
+        }
     }
 
     // Solo migra textos anteriores conocidos; conserva cualquier contenido nuevo del servidor.

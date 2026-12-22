@@ -12,12 +12,6 @@ interface LoginView {
 
     fun mostrarErrorContrasena(mensaje: String)
 
-    fun mostrarInicioSesionExitoso()
-
-    fun mostrarAccesoAutorizado()
-
-    fun mostrarMensaje(mensaje: String)
-
     fun mostrarError(mensaje: String)
 
     fun abrirPantallaPrincipal()

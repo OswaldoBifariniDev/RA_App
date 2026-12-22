@@ -178,6 +178,7 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
     private fun quitarSenal() {
         senal.removeCallbacks(caducar)
         senal.ocultar()
+        bloquear.isVisible = false
         val paso = visible
         visible = null
         if (paso is Indicacion.Avance) {
@@ -188,7 +189,7 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
     }
 
     private fun confirmarBloqueo() {
-        val paso = recorrido.actual as? Indicacion.Avance ?: return
+        val paso = visible as? Indicacion.Avance ?: return
         confirmando = true
         quitarSenal()
         MaterialAlertDialogBuilder(this)

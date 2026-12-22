@@ -3,8 +3,6 @@ package com.riesgosra.app.login.model.network
 import com.riesgosra.app.login.model.data.UsuarioAutenticado
 import com.riesgosra.app.network.apiconfig
 import org.json.JSONObject
-import java.io.BufferedReader
-import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -66,14 +64,8 @@ class ApiService {
                     connection.errorStream
                 }
 
-            val responseBody = BufferedReader(
-                InputStreamReader(
-                    responseStream,
-                    Charsets.UTF_8
-                )
-            ).use { reader ->
-                reader.readText()
-            }
+            val responseBody = responseStream?.bufferedReader(Charsets.UTF_8)
+                ?.use { it.readText() }.orEmpty()
 
             if (responseCode !in 200..299) {
                 val mensaje = runCatching {
@@ -111,10 +103,8 @@ class ApiService {
                     it.getString("identificadorUsuario"),
                 rolUsuario =
                     it.getString("rolUsuario"),
-                nombreApellido =
-                    it.optString("nombreApellido", ""),
-                correoElectronico =
-                    it.optString("correoElectronico", "")
+                nombreApellido = (it.opt("nombreApellido") as? String).orEmpty(),
+                correoElectronico = (it.opt("correoElectronico") as? String).orEmpty()
             )
         }
 
@@ -162,14 +152,8 @@ class ApiService {
                     connection.errorStream
                 }
 
-            val responseBody = BufferedReader(
-                InputStreamReader(
-                    responseStream,
-                    Charsets.UTF_8
-                )
-            ).use { reader ->
-                reader.readText()
-            }
+            val responseBody = responseStream?.bufferedReader(Charsets.UTF_8)
+                ?.use { it.readText() }.orEmpty()
 
             val jsonResponse = JSONObject(responseBody)
 

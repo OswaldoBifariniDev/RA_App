@@ -2,8 +2,10 @@ package com.riesgosra.app
 
 import android.Manifest
 import android.content.Intent
+import android.content.DialogInterface
 import android.view.View
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.textfield.TextInputLayout
 import com.riesgosra.app.login.view.auth.RegistroActivity
@@ -19,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -75,6 +78,23 @@ class FlujoAndroidTest {
                 pantalla.findViewById<TextView>(R.id.txt_estado_camara).text.toString())
             pantalla.findViewById<View>(R.id.btn_cerrar_recorrido).performClick()
             assertTrue(pantalla.isFinishing)
+        }
+    }
+
+    @Test fun explicaElPrimerPermisoDeRutaSeguraYPermiteCancelar() {
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.CAMERA)
+        Robolectric.buildActivity(MainActivity::class.java).setup().use { ciclo ->
+            val pantalla = ciclo.get()
+            pantalla.findViewById<BottomNavigationView>(R.id.navegacion_inferior)
+                .selectedItemId = R.id.navigation_ruta_segura
+            pantalla.supportFragmentManager.executePendingTransactions()
+            pantalla.findViewById<View>(R.id.btn_iniciar_recorrido).performClick()
+
+            val dialogo = ShadowDialog.getLatestDialog() as AlertDialog
+            assertEquals(pantalla.getString(R.string.ruta_segura_permiso_mensaje),
+                dialogo.findViewById<TextView>(android.R.id.message)?.text?.toString())
+            dialogo.getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+            assertNull(shadowOf(pantalla).nextStartedActivity)
         }
     }
 }

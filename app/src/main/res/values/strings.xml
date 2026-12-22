@@ -7,12 +7,13 @@
     <string name="etiqueta_correo">Correo Electrónico</string>
     <string name="etiqueta_contrasena">Contraseña</string>
     <string name="btn_registrar">Registrarse</string>
+    <string name="registro_en_curso">Creando cuenta…</string>
     <string name="hint_nombre">Escribe tu nombre</string>
     <string name="hint_identificacion">Escribe tu cédula o pasaporte</string>
     <string name="hint_correo">correo@ejemplo.com</string>
     <string name="hint_contrasena_registro">Mínimo 8 caracteres</string>
     <string name="txt_ir_login">¿Ya tienes cuenta? Inicia Sesión</string>
-    <string name="mensaje_registro_exitoso">¡Registro exitoso!</string>
+    <string name="mensaje_registro_exitoso">Cuenta creada. Inicia sesión con tu correo o identificación.</string>
     <string name="error_registro_campos_obligatorios">Todos los campos son obligatorios</string>
     <string name="error_registro_correo_invalido">Ingrese un correo electrónico válido</string>
     <string name="error_registro_contrasena_invalida">La contraseña no cumple la longitud mínima permitida</string>
@@ -40,11 +41,6 @@
     <string name="accion_escanear_qr">Escanear código QR</string>
     <string name="texto_prompt_scanner">Centra el código QR dentro del marco</string>
     <string name="titulo_resultado_qr">Contenido del código QR</string>
-    <string name="dia_evento">08</string>
-    <string name="mes_evento">OCT</string>
-    <string name="etiqueta_evento">PRÓXIMO EVENTO PREVENTIVO</string>
-    <string name="titulo_evento">Charla: actuar ante un sismo</string>
-    <string name="detalle_evento">10:30 · Auditorio principal</string>
     <string name="descripcion_informacion">Información</string>
     <string name="mensaje_aviso_emergencia">Esta aplicación complementa la respuesta durante emergencias; no reemplaza alarmas, señalización física ni instrucciones de las autoridades.</string>
 
@@ -61,7 +57,7 @@
     </string-array>
     <string name="titulo_inicio_sesion">Inicio de Sesión</string>
     <string name="etiqueta_identificador">
-        Correo electrónico o Cédula de identidad
+        Correo electrónico, cédula o pasaporte
     </string>
     <string name="hint_identificador">
         ej. nombre@ejemplo.com o 1234567890

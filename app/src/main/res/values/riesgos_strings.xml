@@ -19,7 +19,7 @@
     <string name="riesgos_cargando">Cargando información registrada…</string>
     <string name="riesgos_error_conexion">No se pudo actualizar la información. El servicio puede estar temporalmente fuera de servicio. Vuelve a intentarlo.</string>
     <string name="riesgos_datos_guardados">Información guardada. Se actualizará cuando el servicio responda.</string>
-    <string name="riesgos_catalogo_incluido">Catálogo revisado. Pendiente de sincronizar con el servidor.</string>
+    <string name="riesgos_catalogo_incluido">Estás viendo el catálogo revisado disponible en el dispositivo.</string>
     <string name="riesgos_vacio">No hay riesgos registrados disponibles.</string>
     <string name="riesgos_reintentar">Volver a cargar</string>
     <string name="riesgos_instruccion_detalle">Despliega las secciones para consultar la información.</string>

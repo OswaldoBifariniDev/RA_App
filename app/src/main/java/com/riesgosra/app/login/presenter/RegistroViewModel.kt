@@ -1,6 +1,7 @@
 package com.riesgosra.app.login.presenter
 
 import android.util.Patterns
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.MutableLiveData
 import com.riesgosra.app.login.model.data.UsuarioRegistro
@@ -10,7 +11,8 @@ import java.util.Locale
 class RegistroViewModel : ViewModel() {
 
     private val repositorio = UsuarioRepository()
-    private var registroEnCurso = false
+    private val estadoRegistroEnCurso = MutableLiveData(false)
+    val registroEnCurso: LiveData<Boolean> = estadoRegistroEnCurso
 
     val registroExitoso = MutableLiveData<Boolean>()
     val mensajeError = MutableLiveData<String>()
@@ -22,7 +24,7 @@ class RegistroViewModel : ViewModel() {
         contrasena: String,
         tipoIdentificacion: String
     ) {
-        if (registroEnCurso) return
+        if (estadoRegistroEnCurso.value == true) return
 
         val nombreLimpio = nombre.trim()
         val identificacionLimpia = identificacion.trim()
@@ -147,16 +149,16 @@ class RegistroViewModel : ViewModel() {
         )
 
         // Enviar los datos a la API
-        registroEnCurso = true
+        estadoRegistroEnCurso.value = true
 
         repositorio.registrarUsuario(
             usuario = nuevoUsuario,
             alExito = {
-                registroEnCurso = false
+                estadoRegistroEnCurso.value = false
                 registroExitoso.value = true
             },
             alError = { error ->
-                registroEnCurso = false
+                estadoRegistroEnCurso.value = false
                 mensajeError.value = error
             }
         )

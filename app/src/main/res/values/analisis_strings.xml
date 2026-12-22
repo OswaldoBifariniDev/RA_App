@@ -25,5 +25,4 @@
     <string name="analisis_error_permiso_camara">Se necesita permiso de cámara. Puedes habilitarlo en los ajustes de la aplicación.</string>
     <string name="analisis_error_sin_camara">No hay una aplicación de cámara disponible en este dispositivo.</string>
     <string name="analisis_error_abrir_camara">No se pudo abrir la cámara. Comprueba los permisos y que el dispositivo tenga una cámara activa.</string>
-    <string name="analisis_imagen_grande">La imagen supera 15 MB.</string>
 </resources>

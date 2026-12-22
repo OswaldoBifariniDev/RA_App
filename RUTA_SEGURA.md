@@ -19,7 +19,7 @@ La variante `debug` se instala como **RiesgoRA · Práctica** con el identificad
 | Inundación | A → B → C → E | 18 m |
 | Sismo con A–B bloqueado | A → C → D | 19 m |
 
-Pulsa **Tramo bloqueado** para excluir el tramo que se muestra, en ambos sentidos, durante esa sesión y solo en ese dispositivo. Al volver a enfocar el marcador, la app muestra la alternativa. Si también se bloquea A–C desde A, debe aparecer **Sin ruta disponible**. El cálculo utiliza Dijkstra sobre las conexiones permitidas para cada escenario. Una lectura inesperada vuelve a calcular desde el nuevo punto.
+Con el marcador enfocado, pulsa **Tramo bloqueado** para excluir el tramo que se muestra, en ambos sentidos, durante esa sesión y solo en ese dispositivo. Al volver a enfocar el marcador, la app muestra la alternativa. Si también se bloquea A–C desde A, debe aparecer **Sin ruta disponible**. El cálculo utiliza Dijkstra sobre las conexiones permitidas para cada escenario. Una lectura inesperada vuelve a calcular desde el nuevo punto.
 
 ## Incorporación de un plan institucional
 

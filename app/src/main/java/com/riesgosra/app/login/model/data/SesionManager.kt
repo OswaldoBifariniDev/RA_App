@@ -17,20 +17,13 @@ class SesionManager(context: Context) {
         Context.MODE_PRIVATE
     )
 
-    // Guardar token de autenticación
-    fun guardarToken(token: String) {
-        preferencias.edit()
-            .putString(CLAVE_TOKEN, token)
-            .apply()
-    }
-
     fun obtenerToken(): String? {
         return preferencias.getString(CLAVE_TOKEN, null)
     }
 
-    // Guardar información del usuario autenticado
-    fun guardarDatosUsuario(usuario: UsuarioAutenticado) {
+    fun guardarSesion(token: String, usuario: UsuarioAutenticado) {
         preferencias.edit()
+            .putString(CLAVE_TOKEN, token)
             .putInt(CLAVE_ID_USUARIO, usuario.idUsuario)
             .putString(CLAVE_NOMBRE, usuario.nombreApellido)
             .putString(CLAVE_CORREO, usuario.correoElectronico)

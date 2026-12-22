@@ -1,12 +1,12 @@
 package com.riesgosra.app.login.presenter
 
+import android.util.Log
 import com.riesgosra.app.login.model.data.SesionManager
+import com.riesgosra.app.login.model.data.UsuarioAutenticado
 import com.riesgosra.app.login.model.network.ApiService
 import com.riesgosra.app.login.model.network.InicioSesionRequest
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
-import android.util.Log
-import com.riesgosra.app.login.model.data.UsuarioAutenticado
 
 class LoginPresenter(
     private val view: LoginView,
@@ -14,110 +14,83 @@ class LoginPresenter(
     private val sesionManager: SesionManager,
     private val mainExecutor: Executor
 ) {
+    private val backgroundExecutor = Executors.newSingleThreadExecutor()
+    private var destruido = false
 
-    private val backgroundExecutor =
-        Executors.newSingleThreadExecutor()
-
-    fun iniciarSesion(
-        identificadorUsuario: String,
-        contrasena: String
-    ) {
+    fun iniciarSesion(identificadorUsuario: String, contrasena: String) {
         view.limpiarErrores()
-
         val identificadorLimpio = identificadorUsuario.trim()
-        var formularioValido = true
-
         if (identificadorLimpio.isEmpty()) {
-            view.mostrarErrorIdentificador(
-                "Ingrese su correo electrónico o cédula."
-            )
-            formularioValido = false
+            view.mostrarErrorIdentificador("Ingrese su correo electrónico o identificación.")
         }
-
         if (contrasena.isEmpty()) {
             view.mostrarErrorContrasena("Ingrese su contraseña.")
-            formularioValido = false
         }
+        if (identificadorLimpio.isEmpty() || contrasena.isEmpty()) return
 
-        if (!formularioValido) return
-
-        // No conserva un token anterior si las credenciales nuevas fallan.
         sesionManager.cerrarSesion()
         view.mostrarCargando()
-
-        val request = InicioSesionRequest(
-            identificadorUsuario = identificadorLimpio,
-            contrasena = contrasena
-        )
-
+        val request = InicioSesionRequest(identificadorLimpio, contrasena)
         backgroundExecutor.execute {
-            try {
-                val respuesta = apiService.iniciarSesion(request)
-                mainExecutor.execute callback@{
-                    if (!respuesta.autenticado) {
-                        view.ocultarCargando()
-                        sesionManager.cerrarSesion()
-                        view.mostrarMensaje(respuesta.mensaje)
-                        return@callback
-                    }
-
-                    val token = respuesta.token
-                    if (token.isNullOrBlank()) {
-                        view.ocultarCargando()
-                        sesionManager.cerrarSesion()
-                        view.mostrarError("La API no devolvió un token válido.")
-                        return@callback
-                    }
-
-                    sesionManager.guardarToken(token)
-                    verificarAccesoProtegido(token, respuesta.usuario)
-                }
+            val respuesta = try {
+                apiService.iniciarSesion(request)
             } catch (exception: Exception) {
                 Log.e("LoginPresenter", "Error al iniciar sesión", exception)
-                mainExecutor.execute {
-                    view.ocultarCargando()
-                    sesionManager.cerrarSesion()
-                    view.mostrarError("No fue posible conectar con la API.")
-                }
+                mostrarError("No fue posible conectar con la API.")
+                return@execute
             }
+
+            if (!respuesta.autenticado) {
+                mostrarError(respuesta.mensaje)
+                return@execute
+            }
+
+            val token = respuesta.token
+            val usuario = respuesta.usuario
+            if (token.isNullOrBlank() || usuario == null || usuario.idUsuario <= 0) {
+                mostrarError("La API devolvió datos incompletos de la sesión.")
+                return@execute
+            }
+
+            verificarAccesoProtegido(token, usuario)
         }
     }
 
-    private fun verificarAccesoProtegido(
-        token: String,
-        usuario: UsuarioAutenticado?
-    ) {
-        backgroundExecutor.execute {
-            try {
-                val resultado = apiService.accederRutaProtegida(token)
-                mainExecutor.execute {
-                    view.ocultarCargando()
-                    if (resultado.first) {
+    private fun verificarAccesoProtegido(token: String, usuario: UsuarioAutenticado) {
+        val (autorizado, mensaje) = try {
+            apiService.accederRutaProtegida(token)
+        } catch (exception: Exception) {
+            Log.e("LoginPresenter", "No fue posible verificar la sesión", exception)
+            mostrarError("No fue posible validar la sesión.")
+            return
+        }
 
-                        usuario?.let {
-                            sesionManager.guardarDatosUsuario(it)
-                        }
+        if (!autorizado) {
+            mostrarError(mensaje)
+            return
+        }
 
-                        view.mostrarInicioSesionExitoso()
-                        view.mostrarAccesoAutorizado()
-                        view.abrirPantallaPrincipal()
-                    } else {
-                        sesionManager.cerrarSesion()
-                        view.mostrarMensaje(resultado.second)
-                    }
-                }
-            } catch (exception: Exception) {
-                Log.e("LoginPresenter", "No fue posible verificar la sesión", exception)
-                mainExecutor.execute {
-                    view.ocultarCargando()
-                    sesionManager.cerrarSesion()
-                    view.mostrarError("No fue posible validar el token.")
-                }
+        completarEnVista {
+            sesionManager.guardarSesion(token, usuario)
+            view.abrirPantallaPrincipal()
+        }
+    }
+
+    private fun mostrarError(mensaje: String) {
+        completarEnVista { view.mostrarError(mensaje) }
+    }
+
+    private fun completarEnVista(accion: () -> Unit) {
+        mainExecutor.execute {
+            if (!destruido) {
+                view.ocultarCargando()
+                accion()
             }
         }
     }
 
     fun destruir() {
-        backgroundExecutor.shutdown()
+        destruido = true
+        backgroundExecutor.shutdownNow()
     }
 }

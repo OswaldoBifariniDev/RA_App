@@ -17,7 +17,6 @@ interface RutaSeguraContrato {
 
         fun mostrarExplicacionPermiso()
 
-        fun debeMostrarJustificacionPermiso(): Boolean
 
         fun mostrarPermisoDenegado(
             puedeSolicitarNuevamente: Boolean

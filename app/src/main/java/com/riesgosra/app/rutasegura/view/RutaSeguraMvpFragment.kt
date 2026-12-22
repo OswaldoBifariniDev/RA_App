@@ -251,12 +251,6 @@ open class RutaSeguraMvpFragment :
         )
     }
 
-    override fun debeMostrarJustificacionPermiso(): Boolean {
-        return shouldShowRequestPermissionRationale(
-            Manifest.permission.CAMERA
-        )
-    }
-
     /**
      * Explica al usuario por qué se necesita
      * acceder a la cámara.

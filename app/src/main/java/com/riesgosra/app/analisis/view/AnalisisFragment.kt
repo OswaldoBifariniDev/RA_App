@@ -55,24 +55,10 @@ class AnalisisFragment : Fragment(), AnalisisView {
 
     private val galeria = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
-            runCatching {
-                val archivo = File(requireContext().cacheDir, "analisis_${UUID.randomUUID()}.jpg")
-                requireContext().contentResolver.openInputStream(uri).use { entrada ->
-                    checkNotNull(entrada)
-                    archivo.outputStream().use { salida ->
-                        val buffer = ByteArray(8192)
-                        var total = 0
-                        var leidos = entrada.read(buffer)
-                        while (leidos != -1) {
-                            total += leidos
-                            check(total <= 15 * 1024 * 1024) { getString(R.string.analisis_imagen_grande) }
-                            salida.write(buffer, 0, leidos)
-                            leidos = entrada.read(buffer)
-                        }
-                    }
-                }
-                presentador.cargarFoto(archivo)
-            }.onFailure { mostrarMensaje(getString(R.string.analisis_error_imagen)) }
+            val contexto = requireContext().applicationContext
+            presentador.cargarFotoDeGaleria(contexto.cacheDir, getString(R.string.analisis_error_imagen)) {
+                contexto.contentResolver.openInputStream(uri)
+            }
         }
     }
 

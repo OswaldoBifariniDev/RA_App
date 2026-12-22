@@ -39,11 +39,7 @@ class RutaSeguraPresenter(
             return
         }
 
-        if (vista.debeMostrarJustificacionPermiso()) {
-            vista.mostrarExplicacionPermiso()
-        } else {
-            vista.solicitarPermisoCamara()
-        }
+        vista.mostrarExplicacionPermiso()
     }
 
     override fun alConfirmarExplicacionPermiso() {
