@@ -107,8 +107,8 @@
     <string name="ruta_3d_anclado">Señal 3D anclada. Toca otra superficie para moverla.</string>
     <string name="ruta_3d_perdido">RA 3D · Se perdió el seguimiento. Vuelve a enfocar la zona del marcador.</string>
     <string name="ruta_3d_alternativa">No se pudo iniciar ARCore. Guía QR activa. Revisa la conexión y los servicios de RA.</string>
-    <string name="ruta_3d_usar_guia">Usar guía por marcadores</string>
-    <string name="ruta_guia_activa">Guía por marcadores</string>
+    <string name="ruta_3d_usar_guia">Usar guía QR</string>
+    <string name="ruta_guia_activa">Guía QR · Mantén el marcador visible.</string>
     <string name="ruta_letrero_detectado">Letrero leído · %1$s</string>
     <string name="ruta_letrero_punto_encuentro">Punto de encuentro</string>
     <string name="ruta_letrero_salida">Salida</string>
@@ -117,7 +117,7 @@
     <string name="ruta_letrero_patio">Patio</string>
     <string name="ruta_letrero_aula">Aula</string>
     <string name="ruta_letrero_terraza">Terraza</string>
-    <string name="ruta_incompatible">Este teléfono no es compatible con ARCore. Puedes continuar con los códigos QR.</string>
+    <string name="ruta_incompatible">Este teléfono no admite ARCore. Enfoca el QR y mantenlo visible para ver la flecha en relieve.</string>
     <string name="ruta_sin_servicios">Instalación de ARCore cancelada. Guía QR activa.</string>
     <string name="ruta_fijada">Señal 3D colocada. Toca de nuevo para moverla.</string>
     <string name="ruta_reintentar">No detecté esa superficie. Mueve lentamente el teléfono y vuelve a tocar.</string>
@@ -125,4 +125,8 @@
     <string name="ruta_demo">Toca una mesa o el piso para probar una flecha 3D sin ruta, o enfoca un QR.</string>
     <string name="ruta_anclaje_plan">Señal 3D anclada al entorno.</string>
     <string name="ruta_buscar_plan">Mueve lentamente el teléfono sin caminar para localizar la superficie del QR.</string>
+    <string name="ruta_solo_qr">Modo QR · Mantén la tarjeta visible para ver la flecha en relieve. ARCore está apagado.</string>
+    <string name="ruta_buscar_plano">Desde el mismo lugar, mueve lentamente el teléfono de lado a lado sobre una mesa iluminada con textura.</string>
+    <string name="ruta_probar_3d">Prueba 3D · Toca una superficie</string>
+    <string name="ruta_diagnostico">\n%1$s · %2$s</string>
 </resources>

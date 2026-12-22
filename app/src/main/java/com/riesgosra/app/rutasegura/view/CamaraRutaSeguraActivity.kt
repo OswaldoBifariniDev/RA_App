@@ -60,6 +60,8 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
     private var usarAr = false
     private var instalacionSolicitada = false
     private var comprobandoAr = false
+    private var diagnosticoAr = ""
+    private var reintentosAr = 0
     private var reanudada = false
     private val executor = Executors.newSingleThreadExecutor()
     private var laboratorio = false
@@ -125,10 +127,8 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
         guiaCompatible.isVisible = usarAr
         guiaCompatible.setOnClickListener { usarCamaraCompatible(elegida = true) }
         if (!usarAr) {
-            if (solicitaAr) {
-                modo.isVisible = true
-                modo.setText(R.string.ruta_guia_activa)
-            }
+            modo.isVisible = true
+            modo.text = savedInstanceState?.getString("estado_qr") ?: getString(R.string.ruta_solo_qr)
             iniciarCamara()
         }
     }
@@ -153,7 +153,18 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
             arCore.checkAvailabilityAsync(this) { disponibilidad ->
                 comprobandoAr = false
                 if (!reanudada || isFinishing || isDestroyed || !usarAr) return@checkAvailabilityAsync
+                diagnosticoAr = disponibilidad.name
+                Log.i("RutaSeguraAR", "${android.os.Build.MODEL} · $diagnosticoAr")
                 if (!disponibilidad.isSupported) {
+                    if (disponibilidad != ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE &&
+                        reintentosAr < 1) {
+                        reintentosAr++
+                        modo.postDelayed({
+                            if (reanudada && usarAr && superficieAr == null && !isFinishing && !isDestroyed)
+                                comprobarSoporteAr()
+                        }, 1200L)
+                        return@checkAvailabilityAsync
+                    }
                     usarCamaraCompatible(incompatible = disponibilidad ==
                         ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE)
                     return@checkAvailabilityAsync
@@ -172,6 +183,7 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
     }
 
     private fun iniciarAr() {
+        modo.setText(R.string.ruta_buscar_plano)
         val sesion = Session(this)
         sesionAr = sesion
         sesion.configure(Config(sesion).apply {
@@ -192,8 +204,9 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
                     activa = activo
                     if (activo) {
                         estado.setText(R.string.ruta_listo)
-                        titulo.setText(R.string.ruta_escanear)
-                        detalle.setText(ayuda())
+                        val demo = laboratorio && !leyoQr
+                        titulo.setText(if (demo) R.string.ruta_probar_3d else R.string.ruta_escanear)
+                        detalle.setText(if (demo) R.string.ruta_buscar_plano else ayuda())
                         modo.setText(if (laboratorio && !leyoQr) R.string.ruta_demo else R.string.ruta_3d_escaneando)
                     } else {
                         quitarSenal()
@@ -244,6 +257,10 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
                 R.string.ruta_sin_servicios
             else -> R.string.ruta_3d_alternativa
         })
+        if (laboratorio && !elegida && !incompatible) {
+            val motivo = error?.javaClass?.simpleName ?: diagnosticoAr
+            modo.append(getString(R.string.ruta_diagnostico, android.os.Build.MODEL, motivo))
+        }
         iniciarCamara()
     }
 
@@ -437,6 +454,7 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         if (::recorrido.isInitialized) outState.putStringArrayList(BLOQUEOS, ArrayList(recorrido.bloqueos))
         outState.putBoolean(INSTALACION_AR, instalacionSolicitada)
+        if (!usarAr && modo.isVisible) outState.putString("estado_qr", modo.text.toString())
         outState.putBoolean(MODO_AR, usarAr)
         super.onSaveInstanceState(outState)
     }
