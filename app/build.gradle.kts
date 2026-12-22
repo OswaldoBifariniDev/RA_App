@@ -10,6 +10,10 @@ android {
     namespace = "com.riesgosra.app"
     compileSdk = 34
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     buildFeatures {
         buildConfig = true
     }
@@ -66,6 +70,7 @@ android {
 
 dependencies {
     testImplementation(libs.junit)
+    "testDebugImplementation"("org.robolectric:robolectric:4.14.1")
     testImplementation("org.json:json:20240303")
 
     // CAMERA X - RUTA SEGURA
