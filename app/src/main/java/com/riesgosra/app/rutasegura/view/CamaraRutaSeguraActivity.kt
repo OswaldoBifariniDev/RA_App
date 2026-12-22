@@ -22,6 +22,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.riesgosra.app.R
 import com.riesgosra.app.rutasegura.ar.SuperficieRutaAr
 import com.riesgosra.app.rutasegura.model.EscenarioRuta
+import com.riesgosra.app.rutasegura.model.Escenas
 import com.riesgosra.app.rutasegura.model.Giro
 import com.riesgosra.app.rutasegura.model.Indicacion
 import com.riesgosra.app.rutasegura.model.LectorLetreros
@@ -62,6 +63,7 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
     private var reanudada = false
     private val executor = Executors.newSingleThreadExecutor()
     private var laboratorio = false
+    private var leyoQr = false
     private var visible: Indicacion? = null
     private var confirmando = false
     private var activa = false
@@ -111,7 +113,12 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
             estado.setText(R.string.ruta_segura_camara_permiso_faltante)
             return
         }
-        lectorLetreros = runCatching { LectorLetreros(::mostrarLetrero) }.getOrNull()
+        val escenas = runCatching {
+            assets.open("escenas.txt").bufferedReader().use { lector ->
+                Escenas(lector.readLines().map { linea -> linea.split(" ").map(String::toFloat).toFloatArray() })
+            }
+        }.getOrNull()
+        lectorLetreros = runCatching { LectorLetreros(escenas, ::mostrarLetrero) }.getOrNull()
         val solicitaAr = intent.getBooleanExtra(EXTRA_REALIDAD_AUMENTADA, false)
         usarAr = savedInstanceState?.getBoolean(MODO_AR, solicitaAr) ?: solicitaAr
         instalacionSolicitada = savedInstanceState?.getBoolean(INSTALACION_AR) == true
@@ -147,7 +154,8 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
                 comprobandoAr = false
                 if (!reanudada || isFinishing || isDestroyed || !usarAr) return@checkAvailabilityAsync
                 if (!disponibilidad.isSupported) {
-                    usarCamaraCompatible()
+                    usarCamaraCompatible(incompatible = disponibilidad ==
+                        ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE)
                     return@checkAvailabilityAsync
                 }
                 runCatching {
@@ -167,13 +175,13 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
         val sesion = Session(this)
         sesionAr = sesion
         sesion.configure(Config(sesion).apply {
-            planeFindingMode = Config.PlaneFindingMode.VERTICAL
+            planeFindingMode = Config.PlaneFindingMode.HORIZONTAL_AND_VERTICAL
             focusMode = Config.FocusMode.AUTO
         })
         val camaras = getSystemService(CameraManager::class.java)
         val orientacion = camaras.getCameraCharacteristics(sesion.cameraConfig.cameraId)
             .get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90
-        val superficie = SuperficieRutaAr(this, sesion, orientacion, lectorLetreros,
+        val superficie = SuperficieRutaAr(this, sesion, orientacion, lectorLetreros, laboratorio,
             object : SuperficieRutaAr.Eventos {
                 override fun alMarcador(marcador: Marcador, instante: Long) {
                     if (usarAr && reanudada) recibir(marcador, instante)
@@ -186,7 +194,7 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
                         estado.setText(R.string.ruta_listo)
                         titulo.setText(R.string.ruta_escanear)
                         detalle.setText(ayuda())
-                        modo.setText(R.string.ruta_3d_escaneando)
+                        modo.setText(if (laboratorio && !leyoQr) R.string.ruta_demo else R.string.ruta_3d_escaneando)
                     } else {
                         quitarSenal()
                         ocultarLetrero()
@@ -196,7 +204,16 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
 
                 override fun alAnclaje(anclado: Boolean) {
                     if (!usarAr || !reanudada || !activa) return
-                    modo.setText(if (anclado) R.string.ruta_3d_anclado else R.string.ruta_3d_escaneando)
+                    modo.setText(when {
+                        !anclado -> R.string.ruta_3d_escaneando
+                        laboratorio -> R.string.ruta_3d_anclado
+                        else -> R.string.ruta_anclaje_plan
+                    })
+                }
+
+                override fun alToque(fijo: Boolean) {
+                    if (usarAr && reanudada && activa) modo.setText(
+                        if (fijo) R.string.ruta_fijada else R.string.ruta_reintentar)
                 }
 
                 override fun alError(error: Exception) {
@@ -210,7 +227,7 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
         superficie.reanudar()
     }
 
-    private fun usarCamaraCompatible(error: Throwable? = null, elegida: Boolean = false) {
+    private fun usarCamaraCompatible(error: Throwable? = null, elegida: Boolean = false, incompatible: Boolean = false) {
         if (error != null) Log.w("RutaSeguraAR", error.javaClass.simpleName)
         usarAr = false
         activa = false
@@ -219,7 +236,14 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
         preview.isVisible = true
         guiaCompatible.isVisible = false
         modo.isVisible = true
-        modo.setText(if (elegida) R.string.ruta_guia_activa else R.string.ruta_3d_alternativa)
+        modo.setText(when {
+            elegida -> R.string.ruta_guia_activa
+            incompatible || error is com.google.ar.core.exceptions.UnavailableDeviceNotCompatibleException ->
+                R.string.ruta_incompatible
+            error is com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException ->
+                R.string.ruta_sin_servicios
+            else -> R.string.ruta_3d_alternativa
+        })
         iniciarCamara()
     }
 
@@ -266,22 +290,24 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
 
     private fun ayuda() = if (laboratorio) R.string.ruta_ayuda_mesa else R.string.ruta_ayuda
 
-    private fun mostrarLetrero(detectado: Letrero?) {
+    private fun mostrarLetrero(detectado: Letrero?, escena: String?) {
         if (!reanudada || !activa || isFinishing || isDestroyed) return
-        if (detectado == null) {
+        if (detectado == null && escena == null) {
             ocultarLetrero()
             return
         }
-        val nombre = when (detectado) {
-            Letrero.PUNTO_ENCUENTRO -> R.string.ruta_letrero_punto_encuentro
-            Letrero.SALIDA -> R.string.ruta_letrero_salida
-            Letrero.ESCALERAS -> R.string.ruta_letrero_escaleras
-            Letrero.EXTINTOR -> R.string.ruta_letrero_extintor
-            Letrero.PATIO -> R.string.ruta_letrero_patio
-            Letrero.AULA -> R.string.ruta_letrero_aula
-            Letrero.TERRAZA -> R.string.ruta_letrero_terraza
+        letrero.text = if (detectado == null) getString(R.string.ruta_escena, escena) else {
+            val nombre = when (detectado) {
+                Letrero.PUNTO_ENCUENTRO -> R.string.ruta_letrero_punto_encuentro
+                Letrero.SALIDA -> R.string.ruta_letrero_salida
+                Letrero.ESCALERAS -> R.string.ruta_letrero_escaleras
+                Letrero.EXTINTOR -> R.string.ruta_letrero_extintor
+                Letrero.PATIO -> R.string.ruta_letrero_patio
+                Letrero.AULA -> R.string.ruta_letrero_aula
+                Letrero.TERRAZA -> R.string.ruta_letrero_terraza
+            }
+            getString(R.string.ruta_letrero_detectado, getString(nombre))
         }
-        letrero.text = getString(R.string.ruta_letrero_detectado, getString(nombre))
         letrero.isVisible = true
         letrero.removeCallbacks(borrarLetrero)
         letrero.postDelayed(borrarLetrero, 1800L)
@@ -312,6 +338,7 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
             if (puntos[i] !in 0f..vistaCamara.width.toFloat() ||
                 puntos[i + 1] !in 0f..vistaCamara.height.toFloat()) return
         }
+        leyoQr = true
         val indicacion = recorrido.leer(marcador.codigo)
         if (visible != indicacion) mostrar(indicacion)
         bloquear.isVisible = indicacion is Indicacion.Avance
@@ -329,7 +356,10 @@ class CamaraRutaSeguraActivity : AppCompatActivity() {
                 Indicacion.Desconocido -> ""
             }
             if (indicacion == Indicacion.Desconocido) modo.setText(R.string.ruta_3d_escaneando)
-            else if (modo.text == getString(R.string.ruta_3d_escaneando)) modo.setText(R.string.ruta_3d_buscando_superficie)
+            else if (modo.text == getString(R.string.ruta_3d_escaneando) ||
+                modo.text == getString(R.string.ruta_demo)) {
+                modo.setText(if (laboratorio) R.string.ruta_3d_buscando_superficie else R.string.ruta_buscar_plan)
+            }
             superficie.mostrar(marcador.codigo, indicacion, rotulo)
         }
         senal.removeCallbacks(caducar)

@@ -103,10 +103,10 @@
     <string name="ruta_3d_privacidad">La RA 3D usa &lt;a href=&quot;https://play.google.com/store/apps/details?id=com.google.ar.core&quot;&gt;Servicios de Google Play para RA&lt;/a&gt;, proporcionados por Google y sujetos a su &lt;a href=&quot;https://policies.google.com/privacy&quot;&gt;Política de Privacidad&lt;/a&gt;.</string>
     <string name="ruta_3d_inicializando">Iniciando seguimiento 3D</string>
     <string name="ruta_3d_escaneando">RA 3D · Enfoca el marcador y su superficie</string>
-    <string name="ruta_3d_buscando_superficie">RA 3D · Mueve lentamente el teléfono sin caminar para localizar la superficie</string>
-    <string name="ruta_3d_anclado">RA 3D · Señal anclada al entorno</string>
+    <string name="ruta_3d_buscando_superficie">Mueve el teléfono lentamente y toca una mesa, el piso o una pared para colocar la señal 3D.</string>
+    <string name="ruta_3d_anclado">Señal 3D anclada. Toca otra superficie para moverla.</string>
     <string name="ruta_3d_perdido">RA 3D · Se perdió el seguimiento. Vuelve a enfocar la zona del marcador.</string>
-    <string name="ruta_3d_alternativa">Guía por marcadores · RA 3D no disponible</string>
+    <string name="ruta_3d_alternativa">No se pudo iniciar ARCore. Guía QR activa. Revisa la conexión y los servicios de RA.</string>
     <string name="ruta_3d_usar_guia">Usar guía por marcadores</string>
     <string name="ruta_guia_activa">Guía por marcadores</string>
     <string name="ruta_letrero_detectado">Letrero leído · %1$s</string>
@@ -117,4 +117,12 @@
     <string name="ruta_letrero_patio">Patio</string>
     <string name="ruta_letrero_aula">Aula</string>
     <string name="ruta_letrero_terraza">Terraza</string>
+    <string name="ruta_incompatible">Este teléfono no es compatible con ARCore. Puedes continuar con los códigos QR.</string>
+    <string name="ruta_sin_servicios">Instalación de ARCore cancelada. Guía QR activa.</string>
+    <string name="ruta_fijada">Señal 3D colocada. Toca de nuevo para moverla.</string>
+    <string name="ruta_reintentar">No detecté esa superficie. Mueve lentamente el teléfono y vuelve a tocar.</string>
+    <string name="ruta_escena">Posible escena (prueba) · %1$s</string>
+    <string name="ruta_demo">Toca una mesa o el piso para probar una flecha 3D sin ruta, o enfoca un QR.</string>
+    <string name="ruta_anclaje_plan">Señal 3D anclada al entorno.</string>
+    <string name="ruta_buscar_plan">Mueve lentamente el teléfono sin caminar para localizar la superficie del QR.</string>
 </resources>

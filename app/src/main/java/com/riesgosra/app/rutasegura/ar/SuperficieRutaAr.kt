@@ -29,16 +29,18 @@ class SuperficieRutaAr(
     private val sesion: Session,
     private val orientacionSensor: Int,
     private val letreros: LectorLetreros?,
+    private val laboratorio: Boolean,
     private val eventos: Eventos
 ) : GLSurfaceView(context), GLSurfaceView.Renderer {
     interface Eventos {
         fun alMarcador(marcador: Marcador, instante: Long)
         fun alSeguimiento(activo: Boolean)
         fun alAnclaje(anclado: Boolean)
+        fun alToque(fijo: Boolean)
         fun alError(error: Exception)
     }
 
-    private data class Orden(val codigo: String, val indicacion: Indicacion, val rotulo: String)
+    private data class Orden(val codigo: String, val indicacion: Indicacion?, val rotulo: String)
 
     @Volatile private var orden: Orden? = null
     @Volatile private var enMarcha = false
@@ -50,7 +52,7 @@ class SuperficieRutaAr(
     private var rotacion = -1
     private var texturaVinculada = false
     private var ultimaLectura = 0L
-    private var siguiendo = false
+    @Volatile private var siguiendo = false
     private var reportadoAnclado = false
     private var ancla: Anchor? = null
     private var qrAnclado: String? = null
@@ -59,6 +61,26 @@ class SuperficieRutaAr(
     private val vistaProyectada = FloatArray(16)
     private val modelo = FloatArray(16)
     private val mvp = FloatArray(16)
+
+    private var permiteDemo = laboratorio
+    private data class Toque(val x: Float, val y: Float, val paso: Orden)
+    private val toque = java.util.concurrent.atomic.AtomicReference<Toque>()
+
+    override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (laboratorio && event.actionMasked == android.view.MotionEvent.ACTION_UP) {
+            if (orden == null && permiteDemo && siguiendo) {
+                orden = Orden("", null, "DEMO · SIN RUTA")
+            }
+            orden?.let { toque.set(Toque(event.x, event.y, it)) }
+            performClick()
+        }
+        return true
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
 
     init {
         setEGLContextClientVersion(2)
@@ -86,6 +108,7 @@ class SuperficieRutaAr(
     }
 
     fun mostrar(codigo: String, indicacion: Indicacion, rotulo: String) {
+        permiteDemo = false
         if (indicacion == Indicacion.Desconocido) {
             ocultar()
             return
@@ -138,12 +161,17 @@ class SuperficieRutaAr(
                 post { eventos.alSeguimiento(rastreando) }
             }
             val solicitud = orden
-            if (solicitud?.codigo != qrAnclado) soltarAncla()
+            if (solicitud?.codigo != qrAnclado || !rastreando) soltarAncla()
+            val pulsacion = toque.getAndSet(null)
             if (!rastreando) {
                 avisarAnclaje(false)
                 return
             }
 
+            if (pulsacion != null && pulsacion.paso === solicitud) {
+                val fijo = colocar(frame, pulsacion)
+                post { if (orden === pulsacion.paso) eventos.alToque(fijo) }
+            }
             buscarMarcador(frame, solicitud, giroPantalla)
             val fija = ancla?.takeIf { it.trackingState == TrackingState.TRACKING }
             avisarAnclaje(fija != null)
@@ -180,6 +208,30 @@ class SuperficieRutaAr(
             }
             post { eventos.alMarcador(enPantalla, ahora) }
         }
+    }
+
+    // Solo en la sesión actual. El toque nunca cambia el destino del QR.
+    private fun colocar(frame: Frame, toque: Toque): Boolean {
+        val hit = frame.hitTest(toque.x, toque.y).firstOrNull {
+            val plano = it.trackable as? Plane ?: return@firstOrNull false
+            plano.type != Plane.Type.HORIZONTAL_DOWNWARD_FACING &&
+                plano.trackingState == TrackingState.TRACKING &&
+                it.distance in .2f..5f && plano.isPoseInPolygon(it.hitPose)
+        } ?: return false
+        val camara = frame.camera.displayOrientedPose
+        val dx = camara.tx() - hit.hitPose.tx()
+        val dz = camara.tz() - hit.hitPose.tz()
+        val medio = atan2(dx, dz) / 2f
+        var pose = Pose(hit.hitPose.translation,
+            floatArrayOf(0f, kotlin.math.sin(medio), 0f, kotlin.math.cos(medio)))
+        if ((hit.trackable as Plane).type == Plane.Type.HORIZONTAL_UPWARD_FACING) {
+            pose = pose.compose(Pose.makeRotation(-.70710677f, 0f, 0f, .70710677f))
+        }
+        val nueva = hit.trackable.createAnchor(pose)
+        soltarAncla()
+        ancla = nueva
+        qrAnclado = toque.paso.codigo
+        return true
     }
 
     private fun anclar(frame: Frame, marcador: Marcador) {

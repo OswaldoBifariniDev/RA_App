@@ -73,9 +73,9 @@ internal class DibujoRutaAr {
         glDepthMask(true)
     }
 
-    fun senal(mvp: FloatArray, indicacion: Indicacion, rotulo: String) {
+    fun senal(mvp: FloatArray, indicacion: Indicacion?, rotulo: String) {
         val malla = when (indicacion) {
-            is Indicacion.Avance -> flecha
+            null, is Indicacion.Avance -> flecha
             is Indicacion.Llegada -> llegada
             is Indicacion.SinPaso -> detenido
             Indicacion.Desconocido -> return
@@ -93,7 +93,8 @@ internal class DibujoRutaAr {
             Matrix.rotateM(matrizFlecha, 0, giro, 0f, 0f, 1f)
         }
         glUniformMatrix4fv(solido.m, 1, false, matrizFlecha, 0)
-        if (indicacion is Indicacion.SinPaso) glUniform3f(solido.color, 1f, .28f, .19f)
+        if (indicacion == null) glUniform3f(solido.color, .28f, .65f, 1f)
+        else if (indicacion is Indicacion.SinPaso) glUniform3f(solido.color, 1f, .28f, .19f)
         else glUniform3f(solido.color, .17f, .91f, .58f)
         atributo(solido.p, 3, malla, 16)
         malla.position(3)

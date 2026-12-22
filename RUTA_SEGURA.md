@@ -41,3 +41,36 @@ El modelo preentrenado de [ML Kit para escritura latina](https://developers.goog
 En Android Studio usar JDK 17, SDK 34 y Build Tools 35.0.0. Desde la raíz ejecutar `bash gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease` o `gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease` en Windows.
 
 Las pruebas de JVM verifican el cálculo, la lectura de códigos y la clasificación del texto de letreros. En el teléfono comprobar permiso denegado y ajustes, modo avión, orientación de pantalla, poca luz, pérdida de enfoque, QR ajeno, llegada, desvío y bloqueo sin salida. En un equipo compatible con ARCore comprobar que la flecha mantenga su posición al desplazar la vista y que desaparezca al perder seguimiento. La guía con CameraX está disponible en equipos sin ARCore. No se usa GPS ni se recuperan mapas de la nube.
+
+## Prueba espacial sin mapa
+
+En Práctica, antes del primer QR, mueve suavemente el teléfono desde un mismo sitio con buena luz.
+Toca una superficie con textura visible. La flecha azul DEMO SIN RUTA comprueba el anclaje,
+sin indicar una salida. Desplaza la cámara lateralmente y comprueba si la señal queda en el mismo
+punto. Otro toque cambia la ubicación. Leer un QR sustituye la demostración por la señal del plan.
+En horizontal el frente se orienta alejándose del teléfono al tocar. Es una representación de mesa.
+El ancla se pierde al interrumpir el seguimiento o cerrar la sesión. Reinicia el simulacro para repetir la demo.
+En un plan institucional solo se permite anclaje automático al marcador.
+
+## Clasificación visual experimental opcional
+
+El APK base incluye OCR. El clasificador adicional usa gradientes de un recorte central de 32 × 32
+en gris y un centroide por clase. Puede confundir escenas y no localiza objetos. Una predicción
+nunca activa alarmas, cambia giros ni certifica sitios seguros. Solo para evaluación académica.
+
+En una carpeta externa al proyecto prepara train y val, cada una con las seis subcarpetas
+pasillo, aula, extintor, incendio, senal_zona_segura y otro. Usa fotos JPG o PNG ya orientadas,
+sin personas identificables, con variedad de iluminación y ejemplos distintos por lugar o sesión
+para validación. Para incendio usa material autorizado ya disponible. No generes fuego.
+La clase senal_zona_segura representa únicamente el cartel. Desde PowerShell con JDK 17:
+
+```powershell
+$env:RA_FOTOS = 'C:\DatosRA'
+.\gradlew.bat :app:testDebugUnitTest --tests '*EscenasTest.entrenar' --rerun-tasks --max-workers=2
+Get-Content "$env:RA_FOTOS\validacion.txt"
+```
+
+Revisa por clase las confusiones y rechazos en validacion.txt. Si procede evaluar en el móvil,
+copia escenas.txt de esa carpeta a app/src/main/assets y recompila con
+`.\gradlew.bat assembleDebug`. El texto reconocido tiene prioridad. Retira el archivo para
+desactivar la clasificación. No distribuyas el modelo sin evaluación independiente.

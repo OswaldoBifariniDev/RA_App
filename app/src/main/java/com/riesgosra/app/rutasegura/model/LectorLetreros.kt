@@ -8,7 +8,7 @@ import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Modelo latino incluido en el APK. Solo consume luminancia y devuelve etiquetas conocidas. */
-class LectorLetreros(private val resultado: (Letrero?) -> Unit) : AutoCloseable {
+class LectorLetreros(private val escenas: Escenas?, private val resultado: (Letrero?, String?) -> Unit) : AutoCloseable {
     private val lector = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     private val procesando = AtomicBoolean()
     @Volatile private var cerrado = false
@@ -28,6 +28,7 @@ class LectorLetreros(private val resultado: (Letrero?) -> Unit) : AutoCloseable 
                 procesando.set(false)
                 return
             }
+            val escena = escenas?.reconocer(Escenas.rasgos(datos, ancho, alto, pasoFila, rotacion))
             val pixeles = columnas * filas
             val nv21 = ByteArray(pixeles * 3 / 2)
             nv21.fill(128.toByte(), pixeles)
@@ -43,7 +44,7 @@ class LectorLetreros(private val resultado: (Letrero?) -> Unit) : AutoCloseable 
             val imagen = InputImage.fromByteArray(nv21, columnas, filas, rotacion, InputImage.IMAGE_FORMAT_NV21)
             lector.process(imagen).addOnCompleteListener { tarea ->
                 procesando.set(false)
-                if (!cerrado) resultado(if (tarea.isSuccessful) Letrero.reconocer(tarea.result.text) else null)
+                if (!cerrado) resultado(if (tarea.isSuccessful) Letrero.reconocer(tarea.result.text) else null, escena)
             }
         } catch (_: RuntimeException) {
             procesando.set(false)
