@@ -17,6 +17,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.riesgosra.app.R
 import com.riesgosra.app.rutasegura.model.EscenarioRuta
 import com.riesgosra.app.rutasegura.model.RutaSeguraModelo
+import com.riesgosra.app.rutasegura.model.PlanLocal
 import com.riesgosra.app.rutasegura.presenter.RutaSeguraContrato
 import com.riesgosra.app.rutasegura.presenter.RutaSeguraPresenter
 
@@ -24,6 +25,7 @@ open class RutaSeguraMvpFragment :
     Fragment(R.layout.fragment_ruta_segura),
     RutaSeguraContrato.Vista {
 
+    private var escenarioActual: EscenarioRuta? = null
     private var presentador: RutaSeguraContrato.Presentador? = null
 
     private lateinit var tarjetaSismo: MaterialCardView
@@ -64,6 +66,23 @@ open class RutaSeguraMvpFragment :
             this,
             RutaSeguraModelo(requireContext())
         )
+
+        val guardado = savedInstanceState?.getString("escenario")
+        EscenarioRuta.values().find { it.name == guardado }?.let {
+            presentador?.alSeleccionarEscenario(it)
+        }
+
+        val plan = PlanLocal.cargar(requireContext().assets)
+        if (plan == null || plan.laboratorio) {
+            view.findViewById<TextView>(R.id.txt_descripcion_ruta_segura).setText(
+                if (plan == null) R.string.ruta_sin_plan_mensaje else R.string.ruta_ayuda_mesa
+            )
+        }
+        if (plan == null) {
+            btnIniciarRecorrido.isEnabled = false
+            btnIniciarRecorrido.setText(R.string.ruta_sin_plan)
+            return
+        }
 
         // Permitir iniciar el recorrido desde la ilustración
         view.findViewById<MaterialCardView>(
@@ -133,6 +152,7 @@ open class RutaSeguraMvpFragment :
         escenario: EscenarioRuta
     ) {
 
+        escenarioActual = escenario
         val recomendacionResId = when (escenario) {
 
             EscenarioRuta.SISMO ->
@@ -315,9 +335,10 @@ open class RutaSeguraMvpFragment :
         dialogo.show()
     }
 
-    /**
-     * Se conectará con CameraX en el siguiente bloque.
-     */
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("escenario", escenarioActual?.name)
+        super.onSaveInstanceState(outState)
+    }
 
     override fun abrirCamara(escenario: EscenarioRuta) {
 

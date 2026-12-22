@@ -13,7 +13,6 @@ constraintlayout = "2.1.4"
 zxingEmbedded = "4.3.0"
 room = "2.6.1"          # Para la Base de Datos Local
 ksp = "1.9.22-1.0.17"   # Procesador de anotaciones para Room
-arcore = "1.41.0"       # Para Realidad Aumentada
 navigation = "2.7.7"    # Para navegar entre pantallas
 
 [libraries]
@@ -37,9 +36,6 @@ zxing-embedded = { group = "com.journeyapps", name = "zxing-android-embedded", v
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
-
-# Realidad Aumentada
-google-arcore = { group = "com.google.ar", name = "core", version.ref = "arcore" }
 
 # Navegación
 androidx-navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment-ktx", version.ref = "navigation" }

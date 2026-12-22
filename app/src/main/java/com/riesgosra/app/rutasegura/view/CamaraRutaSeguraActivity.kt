@@ -1,223 +1,222 @@
-
 package com.riesgosra.app.rutasegura.view
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Bundle
-import android.widget.ImageButton
+import android.os.SystemClock
+import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.CameraController
+import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
-import com.google.android.material.button.MaterialButton
+import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.riesgosra.app.R
 import com.riesgosra.app.rutasegura.model.EscenarioRuta
+import com.riesgosra.app.rutasegura.model.Giro
+import com.riesgosra.app.rutasegura.model.Indicacion
+import com.riesgosra.app.rutasegura.model.Marcador
+import com.riesgosra.app.rutasegura.model.PlanLocal
+import com.riesgosra.app.rutasegura.model.RutaSeguraModelo
+import com.riesgosra.app.rutasegura.presenter.RecorridoPresenter
+import java.util.concurrent.Executors
 
-/**
- * Actividad encargada de mostrar la cámara
- * durante el recorrido de Ruta segura.
- */
 class CamaraRutaSeguraActivity : AppCompatActivity() {
-
     companion object {
-        const val EXTRA_ESCENARIO =
-            "com.riesgosra.app.rutasegura.EXTRA_ESCENARIO"
+        const val EXTRA_ESCENARIO = "com.riesgosra.app.rutasegura.EXTRA_ESCENARIO"
+        private const val VIGENCIA_MS = 550L
+        private const val BLOQUEOS = "bloqueos"
     }
 
-    private lateinit var previewView: PreviewView
-    private lateinit var txtEscenario: TextView
-    private lateinit var txtMensaje: TextView
-    private lateinit var txtEstado: TextView
-    private lateinit var btnCerrar: MaterialButton
-    private lateinit var btnVolver: ImageButton
-
-    private var cameraProvider: ProcessCameraProvider? = null
+    private lateinit var preview: PreviewView
+    private lateinit var senal: SenalRutaView
+    private lateinit var estado: TextView
+    private lateinit var titulo: TextView
+    private lateinit var detalle: TextView
+    private lateinit var bloquear: View
+    private lateinit var recorrido: RecorridoPresenter
+    private var camara: LifecycleCameraController? = null
+    private val executor = Executors.newSingleThreadExecutor()
+    private var laboratorio = false
+    private var visible: Indicacion? = null
+    private var confirmando = false
+    private var activa = false
+    private val caducar = Runnable { quitarSenal() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_camara_ruta_segura)
+        preview = findViewById(R.id.preview_camara)
+        senal = findViewById(R.id.senal_ruta)
+        estado = findViewById(R.id.txt_estado_camara)
+        titulo = findViewById(R.id.txt_titulo_entorno)
+        detalle = findViewById(R.id.txt_mensaje_recorrido)
+        bloquear = findViewById(R.id.btn_bloqueo)
+        findViewById<View>(R.id.btn_cerrar_recorrido).setOnClickListener { finish() }
+        findViewById<View>(R.id.btn_volver_camara).setOnClickListener { finish() }
 
-        setContentView(
-            R.layout.activity_camara_ruta_segura
-        )
-
-        inicializarComponentes()
-        configurarEventos()
-        configurarEscenario()
-
-        if (!tienePermisoCamara()) {
-            Toast.makeText(
-                this,
-                R.string.ruta_segura_camara_permiso_faltante,
-                Toast.LENGTH_LONG
-            ).show()
-
-            finish()
+        val escenario = EscenarioRuta.values().find { it.name == intent.getStringExtra(EXTRA_ESCENARIO) }
+            ?: return finish()
+        findViewById<TextView>(R.id.txt_escenario_camara).setText(when (escenario) {
+            EscenarioRuta.SISMO -> R.string.ruta_segura_camara_sismo
+            EscenarioRuta.INUNDACION -> R.string.ruta_segura_camara_inundacion
+            EscenarioRuta.INCENDIO -> R.string.ruta_segura_camara_incendio
+        })
+        val etiqueta = findViewById<TextView>(R.id.txt_plan)
+        val local = PlanLocal.cargar(assets)
+        if (local == null) {
+            etiqueta.setText(R.string.ruta_sin_plan)
+            estado.setText(R.string.ruta_segura_etiqueta)
+            detalle.setText(R.string.ruta_sin_plan_mensaje)
             return
         }
-
+        val plan = local.plan
+        laboratorio = local.laboratorio
+        etiqueta.text = if (laboratorio) getString(R.string.ruta_laboratorio)
+            else getString(R.string.ruta_plan, plan.nombre)
+        recorrido = RecorridoPresenter(plan, escenario,
+            savedInstanceState?.getStringArrayList(BLOQUEOS).orEmpty())
+        bloquear.setOnClickListener { confirmarBloqueo() }
+        if (!RutaSeguraModelo(this).tienePermisoCamara()) {
+            estado.setText(R.string.ruta_segura_camara_permiso_faltante)
+            return
+        }
         iniciarCamara()
     }
 
-    private fun inicializarComponentes() {
-
-        previewView = findViewById(
-            R.id.preview_camara
-        )
-
-        txtEscenario = findViewById(
-            R.id.txt_escenario_camara
-        )
-
-        txtMensaje = findViewById(
-            R.id.txt_mensaje_recorrido
-        )
-
-        txtEstado = findViewById(
-            R.id.txt_estado_camara
-        )
-
-        btnCerrar = findViewById(
-            R.id.btn_cerrar_recorrido
-        )
-
-        btnVolver = findViewById(
-            R.id.btn_volver_camara
-        )
-    }
-
-    private fun configurarEventos() {
-
-        btnCerrar.setOnClickListener {
-            finish()
-        }
-
-        btnVolver.setOnClickListener {
-            finish()
-        }
-    }
-
-    private fun obtenerEscenario(): EscenarioRuta {
-
-        val nombreEscenario = intent.getStringExtra(
-            EXTRA_ESCENARIO
-        )
-
-        return runCatching {
-            EscenarioRuta.valueOf(
-                nombreEscenario ?: EscenarioRuta.SISMO.name
-            )
-        }.getOrDefault(EscenarioRuta.SISMO)
-    }
-
-    private fun configurarEscenario() {
-
-        when (obtenerEscenario()) {
-
-            EscenarioRuta.SISMO -> {
-                txtEscenario.text =
-                    getString(R.string.ruta_segura_camara_sismo)
-
-                txtMensaje.setText(
-                    R.string.ruta_segura_orientacion_sismo
-                )
-            }
-
-            EscenarioRuta.INUNDACION -> {
-                txtEscenario.text =
-                    getString(R.string.ruta_segura_camara_inundacion)
-
-                txtMensaje.setText(
-                    R.string.ruta_segura_orientacion_inundacion
-                )
-            }
-
-            EscenarioRuta.INCENDIO -> {
-                txtEscenario.text =
-                    getString(R.string.ruta_segura_camara_incendio)
-
-                txtMensaje.setText(
-                    R.string.ruta_segura_orientacion_incendio
-                )
-            }
-        }
-    }
-
-    private fun tienePermisoCamara(): Boolean {
-
-        return ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.CAMERA
-        ) == PackageManager.PERMISSION_GRANTED
-    }
-
-    /**
-     * Inicializa CameraX y vincula la vista previa
-     * al ciclo de vida de esta actividad.
-     */
     private fun iniciarCamara() {
-
-        txtEstado.setText(
-            R.string.ruta_segura_camara_preparando
-        )
-
-        val cameraProviderFuture =
-            ProcessCameraProvider.getInstance(this)
-
-        cameraProviderFuture.addListener({
-
-            try {
-
-                val provider = cameraProviderFuture.get()
-
-                val preview = Preview.Builder()
-                    .build()
-                    .also {
-                        it.setSurfaceProvider(
-                            previewView.surfaceProvider
-                        )
-                    }
-
-                val selector =
-                    CameraSelector.DEFAULT_BACK_CAMERA
-
-                provider.unbindAll()
-
-                provider.bindToLifecycle(
-                    this,
-                    selector,
-                    preview
-                )
-
-                cameraProvider = provider
-
-                txtEstado.setText(
-                    R.string.ruta_segura_camara_activa
-                )
-
-            } catch (exception: Exception) {
-
-                txtEstado.setText(
-                    R.string.ruta_segura_camara_error
-                )
-
-                Toast.makeText(
-                    this,
-                    R.string.ruta_segura_camara_error,
-                    Toast.LENGTH_LONG
-                ).show()
+        try {
+            val controlador = LifecycleCameraController(this)
+            camara = controlador
+            controlador.setEnabledUseCases(CameraController.IMAGE_ANALYSIS)
+            controlador.setImageAnalysisAnalyzer(executor, AnalizadorRuta { marcador, instante ->
+                runOnUiThread { recibir(marcador, instante) }
+            })
+            preview.controller = controlador
+            controlador.bindToLifecycle(this)
+            val inicio = controlador.initializationFuture
+            inicio.addListener({
+                if (!isDestroyed && !isFinishing && runCatching { inicio.get() }.isFailure) errorCamara()
+            }, ContextCompat.getMainExecutor(this))
+            preview.previewStreamState.observe(this) { flujo ->
+                activa = flujo == PreviewView.StreamState.STREAMING
+                if (activa) {
+                    bloquear.isVisible = false
+                    estado.setText(R.string.ruta_listo)
+                    titulo.setText(R.string.ruta_escanear)
+                    detalle.setText(ayuda())
+                } else quitarSenal()
             }
+        } catch (_: Exception) {
+            errorCamara()
+        }
+    }
 
-        }, ContextCompat.getMainExecutor(this))
+    private fun ayuda() = if (laboratorio) R.string.ruta_ayuda_mesa else R.string.ruta_ayuda
+
+    private fun errorCamara() {
+        activa = false
+        bloquear.isVisible = false
+        quitarSenal()
+        estado.setText(R.string.ruta_segura_camara_error)
+        titulo.text = ""
+        detalle.text = ""
+    }
+
+    private fun recibir(marcador: Marcador, instante: Long) {
+        val edad = SystemClock.elapsedRealtime() - instante
+        if (!activa || confirmando || edad >= VIGENCIA_MS ||
+            !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        val puntos = marcador.esquinas
+        for (i in puntos.indices step 2) {
+            if (puntos[i] !in 0f..preview.width.toFloat() ||
+                puntos[i + 1] !in 0f..preview.height.toFloat()) return
+        }
+        val indicacion = recorrido.leer(marcador.codigo)
+        if (visible != indicacion) mostrar(indicacion)
+        senal.mostrar(puntos, indicacion)
+        senal.removeCallbacks(caducar)
+        senal.postDelayed(caducar, VIGENCIA_MS - edad)
+    }
+
+    private fun mostrar(indicacion: Indicacion) {
+        visible = indicacion
+        bloquear.isVisible = indicacion is Indicacion.Avance
+        when (indicacion) {
+            Indicacion.Desconocido -> {
+                estado.setText(R.string.ruta_qr_ajeno)
+                titulo.setText(R.string.ruta_escanear)
+                detalle.setText(ayuda())
+            }
+            is Indicacion.SinPaso -> {
+                estado.text = getString(R.string.ruta_posicion, indicacion.punto.nombre)
+                titulo.setText(R.string.ruta_sin_paso)
+                detalle.setText(R.string.ruta_detener)
+            }
+            is Indicacion.Llegada -> {
+                estado.text = getString(R.string.ruta_posicion, indicacion.punto.nombre)
+                titulo.setText(R.string.ruta_meta)
+                detalle.setText(R.string.ruta_fin)
+            }
+            is Indicacion.Avance -> {
+                val giro = when (indicacion.tramo.giro) {
+                    Giro.FRENTE -> R.string.ruta_frente
+                    Giro.IZQUIERDA -> R.string.ruta_izquierda
+                    Giro.DERECHA -> R.string.ruta_derecha
+                    Giro.VOLVER -> R.string.ruta_volver
+                }
+                estado.text = getString(R.string.ruta_posicion, indicacion.punto.nombre)
+                titulo.text = getString(R.string.ruta_siguiente, getString(giro),
+                    indicacion.siguiente.nombre, indicacion.tramo.metros)
+                detalle.text = getString(R.string.ruta_detalle, indicacion.meta.nombre,
+                    indicacion.metrosRestantes, indicacion.siguiente.nombre)
+            }
+        }
+    }
+
+    private fun quitarSenal() {
+        senal.removeCallbacks(caducar)
+        senal.ocultar()
+        val paso = visible
+        visible = null
+        if (paso is Indicacion.Avance) {
+            estado.text = getString(R.string.ruta_ultimo, paso.punto.nombre)
+            titulo.text = getString(R.string.ruta_reenfocar, paso.siguiente.nombre)
+            detalle.setText(R.string.ruta_sin_senal)
+        }
+    }
+
+    private fun confirmarBloqueo() {
+        val paso = recorrido.actual as? Indicacion.Avance ?: return
+        confirmando = true
+        quitarSenal()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.ruta_bloqueo)
+            .setMessage(getString(R.string.ruta_confirmar_bloqueo, paso.punto.nombre, paso.siguiente.nombre))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.ruta_recalcular) { _, _ ->
+                mostrar(recorrido.bloquear(paso))
+                quitarSenal()
+            }
+            .setOnDismissListener { confirmando = false }
+            .show()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (::recorrido.isInitialized) outState.putStringArrayList(BLOQUEOS, ArrayList(recorrido.bloqueos))
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onPause() {
+        quitarSenal()
+        super.onPause()
     }
 
     override fun onDestroy() {
-        cameraProvider?.unbindAll()
-        cameraProvider = null
-
+        camara?.clearImageAnalysisAnalyzer()
+        camara?.unbind()
+        executor.shutdown()
         super.onDestroy()
     }
 }

@@ -1,0 +1,19 @@
+{
+  "plan": "LAB01",
+  "nombre": "Práctica de mesa",
+  "puntos": [
+    {"id":"A", "nombre":"Aula A", "metas":[]},
+    {"id":"B", "nombre":"Cruce B", "metas":[]},
+    {"id":"C", "nombre":"Pasillo C", "metas":[]},
+    {"id":"D", "nombre":"Patio D", "metas":["SISMO","INCENDIO"]},
+    {"id":"E", "nombre":"Encuentro E", "metas":["INUNDACION"]}
+  ],
+  "tramos": [
+    {"de":"A","a":"B","metros":5,"giro":"FRENTE","escenarios":["SISMO","INUNDACION","INCENDIO"]},
+    {"de":"A","a":"C","metros":12,"giro":"DERECHA","escenarios":["SISMO","INCENDIO"]},
+    {"de":"B","a":"D","metros":6,"giro":"IZQUIERDA","escenarios":["SISMO"]},
+    {"de":"B","a":"C","metros":4,"giro":"DERECHA","escenarios":["SISMO","INCENDIO","INUNDACION"]},
+    {"de":"C","a":"D","metros":7,"giro":"FRENTE","escenarios":["SISMO","INCENDIO"]},
+    {"de":"C","a":"E","metros":9,"giro":"IZQUIERDA","escenarios":["INUNDACION"]}
+  ]
+}

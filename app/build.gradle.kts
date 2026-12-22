@@ -42,6 +42,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Mantener la práctica separada de la aplicación instalada en el dispositivo.
+            applicationIdSuffix = ".practica"
+            versionNameSuffix = "-practica"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -60,6 +65,8 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303")
 
     // CAMERA X - RUTA SEGURA
     implementation(libs.androidx.camera.core)
@@ -78,9 +85,6 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-
-    // Realidad Aumentada (ARCore)
-    implementation(libs.google.arcore)
 
     // Navegación
     implementation(libs.androidx.navigation.fragment)

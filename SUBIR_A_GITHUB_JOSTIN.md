@@ -1,5 +1,7 @@
 # Publicación del proyecto RiesgosRA en la rama Jostin
 
+> **Nota histórica.** Este procedimiento corresponde a la fase local de autenticación. La integración actual parte de `dev-production` y usa Render. Para compilar y verificar el recorrido consulta [Ruta Segura](RUTA_SEGURA.md). No necesitas cambiar la dirección del servidor por una IP local.
+
 ## Estado
 
 Este directorio conserva el historial Git local recibido de `RA_App` y aplica el proyecto integrado con arquitectura `model`, `presenter` y `view`, incluyendo el login conectado a la API PHP. No se ha hecho ningún push ni se ha modificado `main` en GitHub.

@@ -5,7 +5,7 @@
     <string name="ruta_segura_subtitulo_app">Seguridad escolar</string>
     <string name="ruta_segura_etiqueta">RUTA SEGURA</string>
     <string name="ruta_segura_titulo">Muévete con confianza en tu escuela</string>
-    <string name="ruta_segura_descripcion">Usa tu cámara para prepararte y conocer las indicaciones de seguridad de tu institución educativa.</string>
+    <string name="ruta_segura_descripcion">Elige un simulacro y enfoca de frente el código QR de cada punto. La indicación cambia al reconocer el siguiente marcador.</string>
 
     <!-- Ilustración principal -->
     <string name="ruta_segura_imagen_descripcion">Ilustración de estudiantes siguiendo una ruta de evacuación escolar hacia un punto de encuentro.</string>
@@ -13,7 +13,7 @@
     <string name="ruta_segura_punto_encuentro">Punto de encuentro</string>
     <string name="ruta_segura_punto_detalle">Referencia visual de una zona de encuentro escolar.</string>
     <string name="ruta_segura_titulo_tarjeta">Orientación para tu seguridad</string>
-    <string name="ruta_segura_detalle_tarjeta">Prepárate para identificar indicaciones y rutas de evacuación.</string>
+    <string name="ruta_segura_detalle_tarjeta">Lee la señal con el teléfono quieto. Baja el teléfono antes de caminar.</string>
 
     <!-- Selección de escenarios -->
     <string name="ruta_segura_pregunta">¿Qué situación quieres practicar?</string>
@@ -30,10 +30,10 @@
     <string name="ruta_segura_orientacion_incendio">Aléjate del humo y del fuego. Sigue las salidas señalizadas y avisa al personal responsable.</string>
 
     <!-- Aviso de seguridad -->
-    <string name="ruta_segura_aviso_referencial">La ilustración es demostrativa y no representa una ruta de evacuación verificada. Sigue la señalización física y las instrucciones del personal responsable.</string>
+    <string name="ruta_segura_aviso_referencial">Solo para simulacros supervisados. En una emergencia sigue la señalización física y las instrucciones del personal responsable.</string>
 
     <!-- Botón principal -->
-    <string name="ruta_segura_btn_iniciar">Iniciar recorrido seguro</string>
+    <string name="ruta_segura_btn_iniciar">Iniciar simulacro</string>
     <string name="ruta_segura_aviso_camara">La cámara se activará cuando autorices su uso.</string>
 
     <!-- Accesibilidad -->
@@ -43,11 +43,9 @@
     <string name="ruta_segura_desc_recomendacion">Icono de recomendación de seguridad</string>
     <string name="ruta_segura_desc_camara">Icono de cámara</string>
 
-
-
     <!-- Permisos de cámara -->
     <string name="ruta_segura_permiso_titulo">Acceso a la cámara</string>
-    <string name="ruta_segura_permiso_mensaje">Necesitamos acceder a tu cámara para mostrar el entorno en directo durante el recorrido seguro y preparar las futuras indicaciones visuales.</string>
+    <string name="ruta_segura_permiso_mensaje">La cámara permite reconocer los códigos QR de Ruta Segura y mostrar indicaciones sobre ellos. Las imágenes se procesan en el teléfono y no se guardan.</string>
     <string name="ruta_segura_permiso_continuar">Continuar</string>
     <string name="ruta_segura_permiso_cancelar">Cancelar</string>
 
@@ -57,17 +55,6 @@
     <string name="ruta_segura_permiso_reintentar">Volver a intentar</string>
     <string name="ruta_segura_permiso_ajustes">Abrir ajustes</string>
 
-    <!-- Estado temporal -->
-    <string name="ruta_segura_camara_pendiente">Permiso concedido. La cámara se integrará en el siguiente paso.</string>
-
-
-
-
-    <!-- Pantalla de cámara -->
-    <string name="ruta_segura_camara_titulo">Ruta segura</string>
-    <string name="ruta_segura_camara_subtitulo">Vista de cámara en directo</string>
-    <string name="ruta_segura_camara_entorno">Entorno visible</string>
-
     <!-- Escenarios -->
     <string name="ruta_segura_camara_sismo">SIMULACRO · SISMO</string>
     <string name="ruta_segura_camara_inundacion">SIMULACRO · INUNDACIÓN</string>
@@ -75,7 +62,6 @@
 
     <!-- Estados de cámara -->
     <string name="ruta_segura_camara_preparando">Preparando cámara...</string>
-    <string name="ruta_segura_camara_activa">Cámara activa · Vista en directo</string>
     <string name="ruta_segura_camara_error">No se pudo iniciar la cámara. Comprueba que esté disponible e inténtalo nuevamente.</string>
     <string name="ruta_segura_camara_permiso_faltante">No se dispone del permiso de cámara. Regresa e intenta nuevamente.</string>
 
@@ -83,6 +69,30 @@
     <string name="ruta_segura_camara_cerrar">Cerrar recorrido</string>
     <string name="ruta_segura_desc_volver_camara">Volver a Ruta segura</string>
 
-
-
+    <string name="ruta_laboratorio">Práctica de mesa · No sigas estas flechas en el edificio</string>
+    <string name="ruta_plan">Simulacro supervisado · %1$s</string>
+    <string name="ruta_sin_plan">Plan institucional no disponible</string>
+    <string name="ruta_sin_plan_mensaje">No hay un plan válido para este recorrido. Consulta al personal responsable.</string>
+    <string name="ruta_escanear">Enfoca un QR de Ruta Segura</string>
+    <string name="ruta_listo">Cámara lista</string>
+    <string name="ruta_ayuda">Apunta de frente a un solo marcador. Detente para leer la indicación y baja el teléfono antes de caminar.</string>
+    <string name="ruta_ayuda_mesa">Usa las tarjetas de práctica A–E. Empieza con A y enfoca la tarjeta que se indica en cada paso. No camines.</string>
+    <string name="ruta_qr_ajeno">QR no reconocido</string>
+    <string name="ruta_posicion">Marcador · %1$s</string>
+    <string name="ruta_siguiente">%1$s hacia %2$s · %3$d m</string>
+    <string name="ruta_detalle">Destino del simulacro · %1$s (%2$d m desde este punto). Enfoca el QR de %3$s para continuar.</string>
+    <string name="ruta_ultimo">Último marcador · %1$s</string>
+    <string name="ruta_reenfocar">Enfoca el QR de %1$s</string>
+    <string name="ruta_sin_senal">Vuelve a enfocar el último marcador para ver la flecha. La posición solo se actualiza al leer un QR.</string>
+    <string name="ruta_frente">De frente</string>
+    <string name="ruta_izquierda">A la izquierda</string>
+    <string name="ruta_derecha">A la derecha</string>
+    <string name="ruta_volver">Media vuelta</string>
+    <string name="ruta_meta">Fin del simulacro</string>
+    <string name="ruta_fin">Punto de encuentro registrado. Sigue las instrucciones del responsable del simulacro.</string>
+    <string name="ruta_sin_paso">Sin ruta disponible</string>
+    <string name="ruta_detener">No avances por un tramo bloqueado. Sigue las señales físicas y consulta al personal responsable.</string>
+    <string name="ruta_bloqueo">Tramo bloqueado</string>
+    <string name="ruta_confirmar_bloqueo">¿Excluir el tramo entre %1$s y %2$s durante este simulacro? Solo afectará a este teléfono.</string>
+    <string name="ruta_recalcular">Recalcular</string>
 </resources>
