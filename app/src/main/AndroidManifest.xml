@@ -20,6 +20,8 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
 
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
+
         <provider
             android:name="com.riesgosra.app.analisis.view.FotoAnalisisProvider"
             android:authorities="${applicationId}.analisis.fotos"
@@ -49,6 +51,10 @@
 
         <activity
             android:name="com.riesgosra.app.rutasegura.view.CamaraRutaSeguraActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.riesgosra.app.rutasegura.view.EntradaRutaSeguraActivity"
             android:exported="false" />
 
 

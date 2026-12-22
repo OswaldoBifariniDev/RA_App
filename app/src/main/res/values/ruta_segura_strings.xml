@@ -88,6 +88,9 @@
     <string name="ruta_izquierda">A la izquierda</string>
     <string name="ruta_derecha">A la derecha</string>
     <string name="ruta_volver">Media vuelta</string>
+    <string name="ruta_subir">Sube</string>
+    <string name="ruta_bajar">Baja</string>
+    <string name="ruta_rotulo_nivel">%1$s · %2$s</string>
     <string name="ruta_meta">Fin del simulacro</string>
     <string name="ruta_fin">Punto de encuentro registrado. Sigue las instrucciones del responsable del simulacro.</string>
     <string name="ruta_sin_paso">Sin ruta disponible</string>
@@ -95,4 +98,23 @@
     <string name="ruta_bloqueo">Tramo bloqueado</string>
     <string name="ruta_confirmar_bloqueo">¿Excluir el tramo entre %1$s y %2$s durante este simulacro? Solo afectará a este teléfono.</string>
     <string name="ruta_recalcular">Recalcular</string>
+    <string name="ruta_entrada_sin_conexion">Abrir Ruta Segura sin conexión</string>
+    <string name="ruta_3d_activar">Realidad aumentada 3D con ARCore</string>
+    <string name="ruta_3d_privacidad">La RA 3D usa &lt;a href=&quot;https://play.google.com/store/apps/details?id=com.google.ar.core&quot;&gt;Servicios de Google Play para RA&lt;/a&gt;, proporcionados por Google y sujetos a su &lt;a href=&quot;https://policies.google.com/privacy&quot;&gt;Política de Privacidad&lt;/a&gt;.</string>
+    <string name="ruta_3d_inicializando">Iniciando seguimiento 3D</string>
+    <string name="ruta_3d_escaneando">RA 3D · Enfoca el marcador y su superficie</string>
+    <string name="ruta_3d_buscando_superficie">RA 3D · Mueve lentamente el teléfono sin caminar para localizar la superficie</string>
+    <string name="ruta_3d_anclado">RA 3D · Señal anclada al entorno</string>
+    <string name="ruta_3d_perdido">RA 3D · Se perdió el seguimiento. Vuelve a enfocar la zona del marcador.</string>
+    <string name="ruta_3d_alternativa">Guía por marcadores · RA 3D no disponible</string>
+    <string name="ruta_3d_usar_guia">Usar guía por marcadores</string>
+    <string name="ruta_guia_activa">Guía por marcadores</string>
+    <string name="ruta_letrero_detectado">Letrero leído · %1$s</string>
+    <string name="ruta_letrero_punto_encuentro">Punto de encuentro</string>
+    <string name="ruta_letrero_salida">Salida</string>
+    <string name="ruta_letrero_escaleras">Escaleras</string>
+    <string name="ruta_letrero_extintor">Extintor</string>
+    <string name="ruta_letrero_patio">Patio</string>
+    <string name="ruta_letrero_aula">Aula</string>
+    <string name="ruta_letrero_terraza">Terraza</string>
 </resources>

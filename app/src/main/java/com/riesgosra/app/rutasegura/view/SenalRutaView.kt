@@ -71,8 +71,8 @@ class SenalRutaView(context: Context, attrs: AttributeSet) : View(context, attrs
                 val giro = when (estado.tramo.giro) {
                     Giro.IZQUIERDA -> -90f
                     Giro.DERECHA -> 90f
-                    Giro.FRENTE -> 0f
-                    Giro.VOLVER -> 180f
+                    Giro.FRENTE, Giro.SUBIR -> 0f
+                    Giro.VOLVER, Giro.BAJAR -> 180f
                 }
                 canvas.rotate(angulo + giro)
                 canvas.drawPath(flecha, tinta)

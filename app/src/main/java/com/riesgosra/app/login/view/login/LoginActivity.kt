@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -18,6 +19,8 @@ import com.riesgosra.app.login.model.data.SesionManager
 import com.riesgosra.app.login.model.network.ApiService
 import com.riesgosra.app.login.presenter.LoginPresenter
 import com.riesgosra.app.login.presenter.LoginView
+import com.riesgosra.app.rutasegura.model.PlanLocal
+import com.riesgosra.app.rutasegura.view.EntradaRutaSeguraActivity
 import java.util.concurrent.Executor
 import android.view.View
 
@@ -112,6 +115,10 @@ class LoginActivity : AppCompatActivity(), LoginView {
 
         findViewById<MaterialButton>(R.id.btn_registrarse).setOnClickListener {
             startActivity(Intent(this, RegistroActivity::class.java))
+        }
+        findViewById<MaterialButton>(R.id.btn_ruta_sin_conexion).apply {
+            isVisible = PlanLocal.cargar(assets) != null
+            setOnClickListener { startActivity(Intent(this@LoginActivity, EntradaRutaSeguraActivity::class.java)) }
         }
     }
 

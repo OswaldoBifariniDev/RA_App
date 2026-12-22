@@ -151,4 +151,17 @@
         app:strokeColor="@color/borde"
         app:strokeWidth="1dp" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_ruta_sin_conexion"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/ruta_entrada_sin_conexion"
+        android:textAllCaps="false"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btn_registrarse" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

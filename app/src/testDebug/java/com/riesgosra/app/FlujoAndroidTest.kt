@@ -7,12 +7,14 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputLayout
 import com.riesgosra.app.login.view.auth.RegistroActivity
 import com.riesgosra.app.login.view.login.LoginActivity
 import com.riesgosra.app.login.view.main.MainActivity
 import com.riesgosra.app.rutasegura.model.EscenarioRuta
 import com.riesgosra.app.rutasegura.view.CamaraRutaSeguraActivity
+import com.riesgosra.app.rutasegura.view.EntradaRutaSeguraActivity
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,6 +97,26 @@ class FlujoAndroidTest {
                 dialogo.findViewById<TextView>(android.R.id.message)?.text?.toString())
             dialogo.getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
             assertNull(shadowOf(pantalla).nextStartedActivity)
+        }
+    }
+
+    @Test fun abreRutaLocalSinInicioDeSesionYConservaLaOpcion3d() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.CAMERA)
+        Robolectric.buildActivity(LoginActivity::class.java).setup().use { acceso ->
+            val login = acceso.get()
+            val boton = login.findViewById<View>(R.id.btn_ruta_sin_conexion)
+            assertEquals(View.VISIBLE, boton.visibility)
+            boton.performClick()
+            val intent = shadowOf(login).nextStartedActivity
+            assertEquals(EntradaRutaSeguraActivity::class.java.name, intent.component?.className)
+            Robolectric.buildActivity(EntradaRutaSeguraActivity::class.java, intent).setup().use { recorrido ->
+                val pantalla = recorrido.get()
+                pantalla.supportFragmentManager.executePendingTransactions()
+                pantalla.findViewById<SwitchMaterial>(R.id.activar_ruta_3d).isChecked = true
+                pantalla.findViewById<View>(R.id.btn_iniciar_recorrido).performClick()
+                val camara = shadowOf(pantalla).nextStartedActivity
+                assertTrue(camara.getBooleanExtra(CamaraRutaSeguraActivity.EXTRA_REALIDAD_AUMENTADA, false))
+            }
         }
     }
 }

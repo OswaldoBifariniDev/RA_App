@@ -6,14 +6,17 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.text.method.LinkMovementMethod
 import android.view.View
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.text.HtmlCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.riesgosra.app.R
 import com.riesgosra.app.rutasegura.model.EscenarioRuta
 import com.riesgosra.app.rutasegura.model.RutaSeguraModelo
@@ -33,6 +36,7 @@ open class RutaSeguraMvpFragment :
     private lateinit var tarjetaIncendio: MaterialCardView
     private lateinit var txtOrientacion: TextView
     private lateinit var btnIniciarRecorrido: MaterialButton
+    private lateinit var activarRealidadAumentada: SwitchMaterial
 
     /**
      * Solicitud del permiso de cámara.
@@ -73,6 +77,9 @@ open class RutaSeguraMvpFragment :
         }
 
         val plan = PlanLocal.cargar(requireContext().assets)
+        val privacidad = view.findViewById<TextView>(R.id.txt_privacidad_ruta_3d)
+        privacidad.text = HtmlCompat.fromHtml(getString(R.string.ruta_3d_privacidad), HtmlCompat.FROM_HTML_MODE_COMPACT)
+        privacidad.movementMethod = LinkMovementMethod.getInstance()
         if (plan == null || plan.laboratorio) {
             view.findViewById<TextView>(R.id.txt_descripcion_ruta_segura).setText(
                 if (plan == null) R.string.ruta_sin_plan_mensaje else R.string.ruta_ayuda_mesa
@@ -81,6 +88,8 @@ open class RutaSeguraMvpFragment :
         if (plan == null) {
             btnIniciarRecorrido.isEnabled = false
             btnIniciarRecorrido.setText(R.string.ruta_sin_plan)
+            activarRealidadAumentada.visibility = View.GONE
+            privacidad.visibility = View.GONE
             return
         }
 
@@ -117,6 +126,7 @@ open class RutaSeguraMvpFragment :
         btnIniciarRecorrido = view.findViewById(
             R.id.btn_iniciar_recorrido
         )
+        activarRealidadAumentada = view.findViewById(R.id.activar_ruta_3d)
     }
 
     private fun configurarEventos() {
@@ -344,6 +354,7 @@ open class RutaSeguraMvpFragment :
                 CamaraRutaSeguraActivity.EXTRA_ESCENARIO,
                 escenario.name
             )
+            putExtra(CamaraRutaSeguraActivity.EXTRA_REALIDAD_AUMENTADA, activarRealidadAumentada.isChecked)
         }
 
         startActivity(intent)

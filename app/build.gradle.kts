@@ -78,6 +78,8 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
+    implementation(libs.google.arcore)
+    implementation(libs.mlkit.text)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

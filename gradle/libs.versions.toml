@@ -1,5 +1,7 @@
 [versions]
 cameraX = "1.4.2"
+arcore = "1.51.0"
+mlkitText = "16.0.1"
 agp = "8.13.2"
 kotlin = "1.9.22"
 coreKtx = "1.10.1"
@@ -16,6 +18,9 @@ ksp = "1.9.22-1.0.17"   # Procesador de anotaciones para Room
 navigation = "2.7.7"    # Para navegar entre pantallas
 
 [libraries]
+
+google-arcore = { group = "com.google.ar", name = "core", version.ref = "arcore" }
+mlkit-text = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitText" }
 
 # CameraX - Cámara en directo
 androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "cameraX" }

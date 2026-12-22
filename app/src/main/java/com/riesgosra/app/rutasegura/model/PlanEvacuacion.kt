@@ -3,7 +3,7 @@ package com.riesgosra.app.rutasegura.model
 import org.json.JSONObject
 import java.util.PriorityQueue
 
-enum class Giro { FRENTE, IZQUIERDA, DERECHA, VOLVER }
+enum class Giro { FRENTE, IZQUIERDA, DERECHA, VOLVER, SUBIR, BAJAR }
 
 data class Punto(val id: String, val nombre: String, val metas: Set<EscenarioRuta>)
 data class Tramo(

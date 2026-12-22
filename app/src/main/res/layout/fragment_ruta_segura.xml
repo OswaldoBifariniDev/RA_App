@@ -421,7 +421,23 @@
 
         </LinearLayout>
 
-        <!-- ACCIÓN PRINCIPAL -->
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/activar_ruta_3d"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espaciado_medio"
+            android:minHeight="48dp"
+            android:text="@string/ruta_3d_activar"
+            android:textColor="@color/color_text" />
+
+        <TextView
+            android:id="@+id/txt_privacidad_ruta_3d"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/color_text_secondary"
+            android:textColorLink="@color/color_primary"
+            android:textSize="14sp" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_iniciar_recorrido"
             android:layout_width="match_parent"
